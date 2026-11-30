@@ -131,6 +131,8 @@ export default function RentalDetailPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [busyAction, setBusyAction] = useState("");
+  const [cancellationReason, setCancellationReason] = useState("");
+  const [now, setNow] = useState(Date.now());
   const [disputeType, setDisputeType] = useState("other");
   const [disputeDescription, setDisputeDescription] = useState("");
   const [disputeUrlsText, setDisputeUrlsText] = useState("");
@@ -150,6 +152,10 @@ export default function RentalDetailPage() {
   useEffect(() => {
     load();
   }, [id]);
+  useEffect(() => {
+    const clock = window.setInterval(() => setNow(Date.now()), 30_000);
+    return () => window.clearInterval(clock);
+  }, []);
 
   const isOwner = useMemo(
     () =>
@@ -184,19 +190,19 @@ export default function RentalDetailPage() {
         ? submitPickupEvidence(id, payload)
         : submitReturnEvidence(id, payload),
     );
-  const confirmAndCancel = () => {
-    const reason = window.prompt(
-      "Reason for cancelling this rental request:",
-      "Plans changed",
-    );
-    if (reason === null) return;
-    if (
-      !window.confirm(
-        "Cancel this booking? The server will apply the snapshotted cancellation policy.",
-      )
-    )
+  const submitCancellation = (event) => {
+    event.preventDefault();
+    const reason = cancellationReason.trim();
+    if (reason.length < 5) {
+      toast.error("Please enter a cancellation reason (at least 5 characters).");
       return;
-    perform("cancel", () => cancelRental(id, reason));
+    }
+    if (!window.confirm("Cancel this booking? Reserved dates will be released.")) return;
+    perform("cancel", async () => {
+      const result = await cancelRental(id, reason);
+      setCancellationReason("");
+      return result;
+    });
   };
   const requestDecision = (decision) => {
     let message = "";
@@ -240,9 +246,13 @@ export default function RentalDetailPage() {
   const p = booking.pricingSnapshot || {};
   const ownPickup = booking.pickupEvidence?.[mySide];
   const ownReturn = booking.returnEvidence?.[mySide];
-  const canCancel = ["requested", "accepted", "confirmed"].includes(
+  const cancellationDeadline = booking.createdAt
+    ? new Date(booking.createdAt).getTime() + 6 * 60 * 60 * 1000
+    : NaN;
+  const cancellationStatusEligible = ["requested", "accepted", "confirmed"].includes(
     booking.status,
   );
+  const canCancel = cancellationStatusEligible && Number.isFinite(cancellationDeadline) && now <= cancellationDeadline;
   const canPickup =
     ["confirmed", "active"].includes(booking.status) &&
     !evidenceExists(ownPickup);
@@ -440,13 +450,35 @@ export default function RentalDetailPage() {
                     </Link>
                   )}
                 {canCancel && (
-                  <button
-                    className="vr-btn vr-btn-outline"
-                    disabled={!!busyAction}
-                    onClick={confirmAndCancel}
-                  >
-                    Cancel booking
-                  </button>
+                  <form className="vr-form vr-cancel-form" onSubmit={submitCancellation}>
+                    <p className="vr-muted">
+                      Self-service cancellation is available for 6 hours after booking creation, until {new Date(cancellationDeadline).toLocaleString()}.
+                    </p>
+                    <label className="vr-form-label">
+                      Reason for cancellation
+                      <textarea
+                        className="vr-control"
+                        value={cancellationReason}
+                        onChange={(event) => setCancellationReason(event.target.value)}
+                        minLength={5}
+                        maxLength={2000}
+                        required
+                        placeholder="Tell us why you need to cancel (minimum 5 characters)"
+                      />
+                    </label>
+                    <button
+                      className="vr-btn vr-btn-outline"
+                      type="submit"
+                      disabled={!!busyAction || cancellationReason.trim().length < 5}
+                    >
+                      {busyAction === "cancel" ? "Cancelling…" : "Cancel booking"}
+                    </button>
+                  </form>
+                )}
+                {cancellationStatusEligible && !canCancel && (
+                  <p className="vr-callout">
+                    The 6-hour self-service cancellation window has ended. Contact support for help with this booking.
+                  </p>
                 )}
                 {isOwner &&
                   booking.status === "completed" &&

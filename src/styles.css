@@ -2512,6 +2512,41 @@ main .sell-banner {
   background: #6a4a9ae0;
 }
 
+.bike-image .bike-rented-badge {
+  position: absolute;
+  top: 13px;
+  right: 13px;
+  left: auto;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 999px;
+  background: #a83232;
+  color: #fff;
+  padding: 7px 11px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  box-shadow: 0 4px 14px rgba(70, 15, 15, 0.2);
+}
+
+.bike-rented-badge-inline {
+  position: static;
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid #efc1b9;
+  border-radius: 999px;
+  background: #a83232;
+  color: #fff;
+  padding: 5px 10px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
 .featured-badge {
   position: absolute;
   top: 13px;

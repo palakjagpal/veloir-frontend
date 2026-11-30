@@ -86,3 +86,6 @@
 .vr-start-assurance svg { flex:none; margin-top:2px; }
 @media(max-width:650px) { .vr-start-bike { grid-template-columns:1fr; gap:15px; padding:13px; } .vr-start-bike-image { height:220px; } }
 @media(max-width:800px){.vr-admin-disputes{grid-template-columns:1fr}}
+
+.vr-cancel-form { padding-top: 4px; border-top: 1px solid #e1e9e1; }
+.vr-cancel-form .vr-btn { width: 100%; }

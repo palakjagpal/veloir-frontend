@@ -43,6 +43,9 @@ export function BikeCard({ bike, type }) {
         {bike.isFeatured && (
           <span className="featured-badge">Featured</span>
         )}
+        {bike.status === "rented" && (
+          <span className="bike-rented-badge">Currently rented</span>
+        )}
 
         <button
           className={`wishlist-toggle ${wishlisted ? "active" : ""}`}
