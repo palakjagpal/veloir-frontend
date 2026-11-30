@@ -274,7 +274,7 @@ export default function BikeDetailsPage() {
         seller._id || ""
       );
 
-  const bikeCurrentlyRented = bike.status === "rented";
+  const bikeCurrentlyRented = bike.status === "rented" || bike.rentalStatus === "rented";
   const bikeAvailable =
     bike.isAvailable !== false &&
     (
@@ -514,9 +514,13 @@ export default function BikeDetailsPage() {
                 )
               )}
 
-              {bikeCurrentlyRented && (
-                <span className="bike-rented-badge bike-rented-badge-inline">
-                  Currently rented
+              {bike.rentalStatus && (
+                <span className={`bike-rented-badge bike-rented-badge-inline bike-rental-status-${bike.rentalStatus}`}>
+                  {bike.rentalStatus === "requested"
+                    ? "Rental requested"
+                    : bike.rentalStatus === "approved"
+                      ? "Rental approved"
+                      : "Currently rented"}
                 </span>
               )}
 

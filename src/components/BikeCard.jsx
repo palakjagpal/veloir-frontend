@@ -43,8 +43,14 @@ export function BikeCard({ bike, type }) {
         {bike.isFeatured && (
           <span className="featured-badge">Featured</span>
         )}
-        {bike.status === "rented" && (
-          <span className="bike-rented-badge">Currently rented</span>
+        {bike.rentalStatus && (
+          <span className={`bike-rented-badge bike-rental-status-${bike.rentalStatus}`}>
+            {bike.rentalStatus === "requested"
+              ? "Rental requested"
+              : bike.rentalStatus === "approved"
+                ? "Rental approved"
+                : "Currently rented"}
+          </span>
         )}
 
         <button

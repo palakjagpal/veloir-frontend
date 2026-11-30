@@ -3366,3 +3366,19 @@ textarea::placeholder {
   color: #6b7d80 !important;
   font-weight: 500 !important;
 }
+
+/* Rental lifecycle badges: request, owner approval, and active handover. */
+.bike-rental-status-requested {
+  background: #a66a12 !important;
+  border-color: rgba(255, 230, 170, 0.75) !important;
+}
+
+.bike-rental-status-approved {
+  background: #24764a !important;
+  border-color: rgba(190, 245, 210, 0.75) !important;
+}
+
+.bike-rental-status-rented {
+  background: #a83232 !important;
+  border-color: rgba(255, 255, 255, 0.28) !important;
+}
