@@ -35,6 +35,8 @@ import BikePrice from "../components/BikePrice";
 
 import SendInquiryModal from "../components/deals/SendInquiryModal";
 import MakeOfferModal from "../components/deals/MakeOfferModal";
+import TradeRequestModal from "../components/deals/TradeRequestModal";
+import TradeStatusBadge from "../components/TradeStatusBadge";
 
 import { getUserId } from "../lib/inquiryUtils";
 
@@ -49,6 +51,9 @@ export default function BikeDetailsPage() {
     useState(false);
 
   const [showOffer, setShowOffer] =
+    useState(false);
+
+  const [showTrade, setShowTrade] =
     useState(false);
 
   const {
@@ -282,6 +287,8 @@ export default function BikeDetailsPage() {
       bike.status ===
         "available"
     );
+  const tradeRequestLocked = ["requested", "in_progress", "traded"].includes(bike.tradeStatus);
+  const tradeNotAvailable = ["in_progress", "traded"].includes(bike.tradeStatus);
 
   /*
    * Inquiry is available when:
@@ -292,7 +299,8 @@ export default function BikeDetailsPage() {
 
   const canInquire =
     !isOwnListing &&
-    bikeAvailable;
+    bikeAvailable &&
+    !tradeRequestLocked;
 
   /*
    * Offer is available only when:
@@ -305,7 +313,8 @@ export default function BikeDetailsPage() {
   const canOffer =
     !isOwnListing &&
     bikeAvailable &&
-    bike.isForSale !== false;
+    bike.isForSale !== false &&
+    !tradeRequestLocked;
 
   /*
    * =========================================================
@@ -348,6 +357,16 @@ export default function BikeDetailsPage() {
 
     if (canOffer) {
       setShowOffer(true);
+    }
+  };
+
+  const handleTradeRequest = () => {
+    if (!user) {
+      navigate("/login", { state: { from: location } });
+      return;
+    }
+    if (!isOwnListing && bikeAvailable && !tradeNotAvailable && bike.isForTrade) {
+      setShowTrade(true);
     }
   };
 
@@ -409,6 +428,19 @@ export default function BikeDetailsPage() {
         {/* =================================================
             MAIN BIKE SECTION
         ================================================= */}
+
+        {bike.tradeStatus && bike.tradeStatus !== "none" && (
+          <div className="bike-trade-status-panel">
+            <TradeStatusBadge status={bike.tradeStatus} />
+            <span>
+              {bike.tradeStatus === "requested"
+                ? "A trade request is active for this bike. The owner can review requests in Trade Management."
+                : bike.tradeStatus === "in_progress"
+                  ? "This bike is reserved while both participants complete their trade."
+                  : "This bike has been traded and is no longer available."}
+            </span>
+          </div>
+        )}
 
         <div className="bike-details-grid">
 
@@ -659,7 +691,10 @@ export default function BikeDetailsPage() {
                   <button
                     type="button"
                     style={{ animationDelay: "200ms" }}
-                    className="group animate-[fadeInUp_0.5s_ease-out_both] inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl border border-transparent bg-[#092532] px-5 py-3 text-sm font-extrabold tracking-wide text-white shadow-sm transition-all duration-300 ease-out hover:-translate-y-1 hover:bg-[#143b49] hover:shadow-lg hover:shadow-[#092532]/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#89C9B8] focus-visible:ring-offset-2 active:translate-y-0 active:scale-[0.97] motion-reduce:animate-none motion-reduce:transition-none"
+                    onClick={handleTradeRequest}
+                    disabled={!!user && (isOwnListing || !bikeAvailable || tradeNotAvailable)}
+                    title={isOwnListing ? "You cannot request a trade for your own listing" : tradeNotAvailable ? "This trade is already in progress or completed" : undefined}
+                    className="group animate-[fadeInUp_0.5s_ease-out_both] inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl border border-transparent bg-[#092532] px-5 py-3 text-sm font-extrabold tracking-wide text-white shadow-sm transition-all duration-300 ease-out hover:-translate-y-1 hover:bg-[#143b49] hover:shadow-lg hover:shadow-[#092532]/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#89C9B8] focus-visible:ring-offset-2 active:translate-y-0 active:scale-[0.97] motion-reduce:animate-none motion-reduce:transition-none disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     <FiRepeat
                       aria-hidden="true"
@@ -1590,6 +1625,17 @@ export default function BikeDetailsPage() {
                 ? `/offers/${offer._id}`
                 : "/offers"
             );
+          }}
+        />
+      )}
+
+      {showTrade && (
+        <TradeRequestModal
+          bike={bike}
+          onClose={() => setShowTrade(false)}
+          onSuccess={(trade) => {
+            setShowTrade(false);
+            navigate(trade?._id ? `/trades/${trade._id}` : "/trades");
           }}
         />
       )}

@@ -3,6 +3,7 @@ import { FiMapPin } from "react-icons/fi";
 import AnimatedHeart from "./AnimatedHeart";
 import { getImageUrl } from "../lib/api";
 import BikePrice from "./BikePrice";
+import TradeStatusBadge from "./TradeStatusBadge";
 import { getBikePricing } from "../lib/bikePricing";
 import { useWishlist } from "../hooks/useWishlist";
 
@@ -52,6 +53,7 @@ export function BikeCard({ bike, type }) {
                 : "Currently rented"}
           </span>
         )}
+        <TradeStatusBadge status={bike.tradeStatus} />
 
         <button
           className={`wishlist-toggle ${wishlisted ? "active" : ""}`}

@@ -543,3 +543,67 @@
 .header nav .profile-mobile {
   display: none;
 }
+
+
+/* Trade management additions — keep the existing Veloir Deals palette and typography. */
+.bike-trade-badge{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  border-radius:999px;padding:7px 11px;font-size:10px;font-weight:900;
+  letter-spacing:.035em;text-transform:uppercase;line-height:1.15;
+  border:1px solid transparent;white-space:nowrap;
+}
+.bike-trade-badge.trade-requested{background:#fff2c9;color:#76580a;border-color:#f0d887}
+.bike-trade-badge.trade-in-progress{background:#ffe3d6;color:#943e1b;border-color:#f5b89d}
+.bike-trade-badge.trade-completed{background:#dff3e5;color:#23623d;border-color:#a9d9b7}
+.bike-image .bike-trade-badge{position:absolute;left:12px;top:48px;z-index:4;box-shadow:0 4px 14px rgba(9,37,50,.12)}
+.bike-trade-status-panel{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 18px;padding:13px 16px;border:1px solid #ead9a8;background:#fff9e9;border-radius:14px;color:#6b5b2b;font-size:12px;line-height:1.55}
+.bike-trade-status-panel:has(.trade-in-progress){border-color:#f0c1ac;background:#fff2ec;color:#83452f}
+.bike-trade-status-panel:has(.trade-completed){border-color:#b6dbc0;background:#eff9f1;color:#2f6742}
+
+.trade-card{align-items:center}
+.trade-card-bikes{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:14px;align-items:center;flex:1;min-width:0}
+.trade-card-bike{min-width:0}
+.trade-card-bike>span,.trade-comparison-bikes>div>small{display:block;color:#7a8c8e;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px}
+.trade-card-arrow,.trade-comparison-arrow{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#edf5ef;color:#315e59}
+.trade-card-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.trade-card-meta small{color:#7a8c8e;font-size:10px}
+.trade-card-meta .deal-btn{white-space:nowrap}
+.trade-comparison-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(280px,.8fr);gap:16px;align-items:start}
+.trade-comparison-bikes{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:14px;align-items:center;margin-top:18px}
+.trade-comparison-bikes>div{min-width:0}
+.trade-comparison-bikes .deal-bike-mini{min-width:0}
+.trade-people{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:22px;padding-top:18px;border-top:1px solid var(--deal-border)}
+.trade-contact-row{display:grid;gap:6px;margin-top:12px;font-size:12px;color:#506669}
+.trade-contact-row a{display:flex;align-items:center;gap:7px;color:#315e59;text-decoration:none;overflow-wrap:anywhere}
+.trade-action-stack{display:grid;gap:12px}
+.trade-approval-state{display:grid;gap:8px;padding:12px;border:1px solid var(--deal-border);border-radius:12px}
+.trade-approval-state span{font-size:11px;color:#8a7770;font-weight:800}
+.trade-approval-state span.is-approved{color:#286747}
+.trade-chat-panel{margin-top:16px}
+.trade-chat-messages{display:grid;gap:10px;margin:16px 0}
+.trade-chat-message{max-width:82%;padding:12px 14px;border:1px solid #e2ebe4;border-radius:14px;background:#f6f9f6}
+.trade-chat-message.mine{margin-left:auto;background:#edf5ef}
+.trade-chat-message b{font-size:11px;color:#092532}
+.trade-chat-message p{white-space:pre-wrap;margin:5px 0;color:#506669;font-size:13px;line-height:1.6}
+.trade-chat-message small{font-size:10px;color:#879596}
+.trade-chat-form{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end}
+.trade-chat-form textarea{width:100%;box-sizing:border-box;border:1px solid #dce5df;border-radius:12px;background:#fff;padding:12px 14px;font:inherit;resize:vertical}
+.trade-chat-form textarea:focus{outline:none;border-color:#89c9b8}
+.deal-trade-modal .deal-note-box{margin-bottom:16px}
+.deal-trade-modal .deal-state{padding:28px 18px}
+.deal-trade-modal .deal-note{font-weight:500}
+
+@media(max-width:900px){
+  .trade-comparison-grid{grid-template-columns:1fr}
+  .trade-card{align-items:stretch;flex-direction:column}
+  .trade-card-meta{justify-content:flex-start}
+}
+@media(max-width:620px){
+  .trade-card-bikes,.trade-comparison-bikes{grid-template-columns:1fr;gap:12px}
+  .trade-card-arrow,.trade-comparison-arrow{transform:rotate(90deg);margin:auto}
+  .trade-people{grid-template-columns:1fr}
+  .trade-chat-form{grid-template-columns:1fr}
+  .trade-chat-form .deal-btn{width:100%}
+  .bike-trade-status-panel{align-items:flex-start}
+  .bike-image .bike-trade-badge{top:46px;left:8px;padding:6px 8px;font-size:9px}
+}

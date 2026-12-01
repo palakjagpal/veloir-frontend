@@ -135,6 +135,52 @@ export const withdrawOffer = (id) =>
   });
 
 /* =========================================================
+   TRADE REQUESTS
+========================================================= */
+
+export const createTradeRequest = (bikeId, payload) =>
+  api(`/api/trades/bike/${bikeId}`, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+
+export const getTrades = (params = {}) => {
+  const q = query(params);
+  return api(`/api/trades${q ? `?${q}` : ""}`);
+};
+
+export const getTrade = (id) => api(`/api/trades/${id}`);
+
+export const counterTrade = (id, payload) =>
+  api(`/api/trades/${id}/counter`, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+
+export const acceptTrade = (id) => api(`/api/trades/${id}/accept`, { method: "PUT" });
+
+export const rejectTrade = (id, rejectionReason = "") =>
+  api(`/api/trades/${id}/reject`, {
+    method: "PUT",
+    body: JSON.stringify({ rejectionReason }),
+  });
+
+export const cancelTrade = (id, reason) =>
+  api(`/api/trades/${id}/cancel`, {
+    method: "PUT",
+    body: JSON.stringify({ reason }),
+  });
+
+export const sendTradeMessage = (id, message) =>
+  api(`/api/trades/${id}/messages`, {
+    method: "POST",
+    body: JSON.stringify({ message }),
+  });
+
+export const approveTradeCompletion = (id) =>
+  api(`/api/trades/${id}/complete`, { method: "PUT" });
+
+/* =========================================================
    PURCHASES
 ========================================================= */
 

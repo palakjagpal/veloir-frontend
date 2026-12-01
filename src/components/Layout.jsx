@@ -21,7 +21,7 @@ import {
   FiPhone,
   FiCheckCircle,
   FiBriefcase,
-  FiInbox, FiPercent, FiShoppingBag, FiCalendar, FiShield, FiFileText
+  FiInbox, FiPercent, FiShoppingBag, FiCalendar, FiShield, FiFileText, FiRepeat
 } from "react-icons/fi";
 import toast from "react-hot-toast";
 import { useAuth } from "../context/AuthContext";
@@ -187,6 +187,9 @@ function Header() {
               >
                 <FiBriefcase /> Deals
               </Link>
+              <Link to="/trades" className="mobile-nav-link" onClick={() => setOpen(false)}>
+                <FiRepeat /> Trade Management
+              </Link>
               <Link
                 to="/wishlist"
                 className="mobile-nav-link"
@@ -351,6 +354,9 @@ function Header() {
                   onClick={() => setShowDropdown(false)}
                 >
                   <FiBriefcase /> Deals
+                </Link>
+                <Link to="/trades" className="dropdown-item" onClick={() => setShowDropdown(false)}>
+                  <FiRepeat /> Trade Management
                 </Link>
                 <Link
                   to="/offers"
@@ -527,6 +533,7 @@ function Footer() {
           <a href="/my-bikes">Listings</a>
           <a href="/inquiries">Inquiries</a>
           <a href="/deals">Deals</a>
+          <a href="/trades">Trade Management</a>
           <a href="/offers">Offers</a>
           <a href="/purchases">Purchases</a>
           <Link to="/rentals">My Rentals</Link>

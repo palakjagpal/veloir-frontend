@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { FiArrowRight, FiBriefcase, FiCheckCircle, FiDollarSign, FiInbox, FiShoppingBag } from "react-icons/fi";
+import { FiArrowRight, FiBriefcase, FiCheckCircle, FiDollarSign, FiInbox, FiShoppingBag, FiRepeat } from "react-icons/fi";
 import Layout from "../../components/Layout";
-import { getInquiries, getOffers, getPurchases } from "../../services/dealsService";
+import { getInquiries, getOffers, getPurchases, getTrades } from "../../services/dealsService";
 import { LoadingState, ErrorState } from "./DealUI";
 import { effectiveExpiryStatus } from "./dealHelpers";
 
@@ -16,12 +16,18 @@ export default function DealsPage() {
     const load = async () => {
       setError("");
       try {
-        const [inq, off, pur] = await Promise.all([
+        const [inq, off, pur, trd] = await Promise.all([
           getInquiries({ limit: 20 }),
           getOffers({ limit: 20 }),
           getPurchases({ limit: 20 }),
+          getTrades({ limit: 20 }),
         ]);
-        setData({ inquiries: inq.data || [], offers: off.data || [], purchases: pur.data || [] });
+        setData({
+          inquiries: inq.data || [],
+          offers: off.data || [],
+          purchases: pur.data || [],
+          trades: trd.data || [],
+        });
       } catch (err) {
         setError(err.message || "Unable to load your deals.");
       }
@@ -40,6 +46,8 @@ export default function DealsPage() {
       activeOffers: data.offers.filter((x) => ["pending", "countered"].includes(offerStatus(x))).length,
       purchases: data.purchases.length,
       activePurchases: data.purchases.filter((x) => !["completed", "cancelled"].includes(x.status)).length,
+      trades: data.trades.length,
+      activeTrades: data.trades.filter((x) => ["pending", "countered", "accepted"].includes(x.status)).length,
     };
   }, [data]);
 
@@ -64,13 +72,14 @@ export default function DealsPage() {
               <Stat icon={<FiInbox />} label="Inquiries" value={stats.inquiries} note={`${stats.pendingInquiries} pending`} />
               <Stat icon={<FiDollarSign />} label="Offers" value={stats.offers} note={`${stats.activeOffers} active`} />
               <Stat icon={<FiShoppingBag />} label="Purchases" value={stats.purchases} note={`${stats.activePurchases} active`} />
-              <Stat icon={<FiCheckCircle />} label="Next step" value="Keep moving" note="Review your latest deal" />
+              <Stat icon={<FiRepeat />} label="Trades" value={stats.trades} note={`${stats.activeTrades} active`} />
             </section>
 
             <section className="deal-hub-grid">
               <HubCard icon={<FiInbox />} title="Inquiries" text="Respond to buyer interest and move accepted inquiries toward purchase." to="/inquiries" />
               <HubCard icon={<FiDollarSign />} title="Offers" text="Review offers, send counter-offers and accept the right price." to="/offers" />
               <HubCard icon={<FiShoppingBag />} title="Purchases" text="Track payment and purchase status." to="/purchases" />
+              <HubCard icon={<FiRepeat />} title="Trade Management" text="Review trade requests, negotiate with counter offers and approve completed exchanges." to="/trades" />
             </section>
           </>
         )}

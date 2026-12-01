@@ -5,6 +5,8 @@ import OffersPage from "./OffersPage";
 import OfferDetailPage from "./OfferDetailPage";
 import PurchasesPage from "./PurchasesPage";
 import PurchaseDetailPage from "./PurchaseDetailPage";
+import TradesPage from "./TradesPage";
+import TradeDetailPage from "./TradeDetailPage";
 import "./deals.css";
 
 export {
@@ -15,4 +17,6 @@ export {
   OfferDetailPage,
   PurchasesPage,
   PurchaseDetailPage,
+  TradesPage,
+  TradeDetailPage,
 };

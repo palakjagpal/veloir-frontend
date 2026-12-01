@@ -25,6 +25,10 @@ import {
 } from "../services/sellerService";
 
 function statusBadgeClasses(bike) {
+  if (bike.tradeStatus === "requested") return "bg-amber-100 text-amber-800 ring-1 ring-amber-200";
+  if (bike.tradeStatus === "in_progress") return "bg-orange-100 text-orange-800 ring-1 ring-orange-200";
+  if (bike.tradeStatus === "traded") return "bg-emerald-100 text-emerald-800 ring-1 ring-emerald-200";
+
   if (!bike.isApproved) {
     return "bg-amber-100 text-amber-700";
   }
@@ -44,6 +48,10 @@ function statusBadgeClasses(bike) {
 }
 
 function statusLabel(bike) {
+  if (bike.tradeStatus === "requested") return "Trade request active";
+  if (bike.tradeStatus === "in_progress") return "Trade in progress";
+  if (bike.tradeStatus === "traded") return "Traded";
+
   if (!bike.isApproved) {
     return "Pending approval";
   }
@@ -434,10 +442,9 @@ export default function MyBikesPage() {
 
                 {/* Availability */}
                 {bike.isApproved &&
-                  bike.status !==
-                    "sold" &&
-                  bike.status !==
-                    "rented" && (
+                  bike.status !== "sold" &&
+                  bike.status !== "rented" &&
+                  !["requested", "in_progress", "traded"].includes(bike.tradeStatus) && (
                     <div className="px-4 pb-3">
                       <button
                         type="button"
@@ -506,7 +513,17 @@ export default function MyBikesPage() {
                         `/bikes/${bike._id}/edit`
                       )
                     }
-                    className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-semibold text-gray-700 transition hover:border-emerald-300 hover:text-emerald-700"
+                    disabled={[
+                      "requested",
+                      "in_progress",
+                      "traded",
+                    ].includes(bike.tradeStatus) || ["sold", "rented"].includes(bike.status)}
+                    title={[
+                      "requested",
+                      "in_progress",
+                      "traded",
+                    ].includes(bike.tradeStatus) ? "This listing cannot be edited while a trade is active or completed." : undefined}
+                    className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-semibold text-gray-700 transition hover:border-emerald-300 hover:text-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     <FiEdit2 />
                     Edit
@@ -520,7 +537,9 @@ export default function MyBikesPage() {
                         bike
                       )
                     }
-                    className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-red-100 bg-red-50 px-3 py-2.5 text-sm font-semibold text-red-600 transition hover:bg-red-100"
+                    disabled={["requested", "in_progress", "traded"].includes(bike.tradeStatus)}
+                    title={["requested", "in_progress", "traded"].includes(bike.tradeStatus) ? "This listing cannot be deleted while a trade is active or after completion." : undefined}
+                    className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-red-100 bg-red-50 px-3 py-2.5 text-sm font-semibold text-red-600 transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     <FiTrash2 />
                     Delete
