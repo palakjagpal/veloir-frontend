@@ -6,6 +6,7 @@ import ChatRoom from "../components/chat/ChatRoom";
 import { useChat } from "../context/ChatContext";
 import { getChatConversations } from "../services/chatService";
 import { getImageUrl } from "../lib/api";
+import ChatAvatar from "../components/chat/ChatAvatar";
 import toast from "react-hot-toast";
 import "../components/chat/chat.css";
 
@@ -96,7 +97,7 @@ export default function MessagesPage() {
                 const active = getId(conversation._id) === selectedId;
                 return (
                   <button key={conversation._id} type="button" className={`veloir-inbox-item ${active ? "active" : ""}`} onClick={() => selectConversation(String(conversation._id))}>
-                    <div className="veloir-inbox-avatar">{(String(other?.name || "").trim().charAt(0) || "V").toUpperCase()}</div>
+                    <ChatAvatar user={other} className="veloir-inbox-avatar" />
                     <div className="veloir-inbox-item-main">
                       <div className="veloir-inbox-item-top"><strong>{other?.name || "Veloir member"}</strong><time>{relativeDate(conversation.lastMessageAt)}</time></div>
                       <span className="veloir-inbox-bike-name">{bikeName}</span>

@@ -12,6 +12,7 @@ import { FiBell, FiBellOff, FiCheck, FiCheckCircle, FiX } from "react-icons/fi";
 import toast from "react-hot-toast";
 import { useChat } from "../../context/ChatContext";
 import { getChatMessages, markChatRead, sendChatMessage } from "../../services/chatService";
+import ChatAvatar from "./ChatAvatar";
 import "./chat.css";
 
 const QUICK_PROMPTS = [
@@ -229,7 +230,7 @@ export default function ChatRoom({ conversation, onClose, compact = false }) {
     <section className={`veloir-chat-room ${compact ? "veloir-chat-room-compact" : ""}`}>
       <header className="veloir-chat-toolbar">
         <div className="veloir-chat-peer">
-          <div className="veloir-chat-peer-avatar">{(peerName.trim().charAt(0) || "V").toUpperCase()}</div>
+          <ChatAvatar user={peer} className="veloir-chat-peer-avatar" />
           <div className="veloir-chat-peer-copy">
             <strong>{peerName}</strong>
             <span>{bikeTitle}</span>

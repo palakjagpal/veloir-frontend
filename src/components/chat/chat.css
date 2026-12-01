@@ -169,6 +169,12 @@
   box-shadow: none !important;
   border-color: #dce8e5 !important;
 }
+.veloir-chat-kit .cs-message-input__content-editor-container,
+.veloir-chat-kit .cs-message-input__content-editor,
+.veloir-chat-kit .cs-message-input__content-editor-container:focus-within .cs-message-input__content-editor {
+  background: transparent !important;
+  background-color: transparent !important;
+}
 .veloir-chat-kit .cs-message-input__content-editor ::selection,
 .veloir-chat-kit .cs-message-input__content-editor::selection { background: #dff1eb; color: inherit; }
 .veloir-chat-kit .cs-button:focus,
@@ -288,3 +294,5 @@
   .veloir-chat-empty-prompts { width: calc(100% - 20px); }
   .veloir-chat-prompt-list button { font-size: 9px; }
 }
+
+.veloir-chat-peer-avatar img { width: 100%; height: 100%; display: block; object-fit: cover; }
