@@ -129,6 +129,17 @@ export const acceptCounterOffer = (
     }),
   });
 
+export const rejectCounterOffer = (
+  id,
+  counterIndex
+) =>
+  api(`/api/offers/${id}/reject-counter`, {
+    method: "PUT",
+    body: JSON.stringify({
+      counterIndex,
+    }),
+  });
+
 export const withdrawOffer = (id) =>
   api(`/api/offers/${id}/withdraw`, {
     method: "PUT",
