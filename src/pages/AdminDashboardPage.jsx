@@ -6,6 +6,7 @@ import {
   ArrowRight,
   Bike,
   Bell,
+  BarChart3,
   CalendarDays,
   CheckCircle2,
   ChevronRight,
@@ -546,6 +547,14 @@ export default function AdminDashboardPage() {
                 {Number(metrics.pendingManualReviews) > 0 ? (
                   <span className="absolute right-2 top-2 h-2 w-2 rounded-full border-2 border-white bg-[#d56a54]" />
                 ) : null}
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate("/admin/analytics")}
+                className="inline-flex h-10 items-center gap-2 rounded-xl border border-[#dce9df] bg-white px-3.5 text-[13px] font-bold text-[#315b51] transition hover:bg-[#f3f8f3]"
+              >
+                <BarChart3 size={15} />
+                <span className="hidden sm:inline">Analytics</span>
               </button>
               <button
                 type="button"

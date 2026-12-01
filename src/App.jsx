@@ -19,6 +19,7 @@ import KycVerificationPage from "./pages/KycVerificationPage";
 import KycVerificationSuccessPage from "./pages/KycVerificationSuccessPage";
 import AdminManualDocumentReviewPage from "./pages/AdminManualDocumentReviewPage";
 import AdminDashboardPage from "./pages/AdminDashboardPage";
+import AdminAnalyticsPage from "./pages/AdminAnalyticsPage";
 import AdminListingsPage from "./pages/AdminListingsPage";
 import AdminBikeDetailsPage from "./pages/AdminBikeDetailsPage";
 import AdminListingCategoryPage from "./pages/AdminListingCategoryPage";
@@ -89,6 +90,7 @@ export default function App() {
             (no user navbar/footer). Paths are unchanged. */}
         <Route element={<AdminProtectedRoute><AdminLayout /></AdminProtectedRoute>}>
           <Route path="/admin" element={<AdminDashboardPage />} />
+          <Route path="/admin/analytics" element={<AdminAnalyticsPage />} />
           <Route path="/admin/listings" element={<AdminListingsPage />} />
           <Route path="/admin/listings/for-rent" element={<AdminListingCategoryPage key="rent" type="rent" />} />
           <Route path="/admin/listings/for-sale" element={<AdminListingCategoryPage key="sale" type="sale" />} />

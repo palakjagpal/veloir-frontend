@@ -4,6 +4,7 @@ import {
   ArrowLeftRight,
   ArrowUpRight,
   Bike,
+  BarChart3,
   CalendarClock,
   ChevronRight,
   Tag,
@@ -25,6 +26,7 @@ import "./admin.css";
  */
 export const ADMIN_NAV_ITEMS = [
   { label: "Overview", to: "/admin", icon: LayoutDashboard, end: true, title: "Dashboard overview" },
+  { label: "Analytics & reports", to: "/admin/analytics", icon: BarChart3, title: "Analytics & reports" },
   {
     label: "Bike listings",
     to: "/admin/listings",
