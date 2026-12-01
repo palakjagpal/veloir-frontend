@@ -7,8 +7,10 @@ import { acceptInquiry, convertInquiryToPurchase, getInquiry, rejectInquiry } fr
 import { BikeMini, Deadline, ErrorState, LoadingState, PageHeader, PersonRow, StatusBadge } from "./DealUI";
 import { effectiveExpiryStatus, money, dateTime, userId } from "./dealHelpers";
 import { useAuth } from "../../context/AuthContext";
+import { useDialog } from "../../components/DialogProvider";
 
 export default function InquiryDetailPage() {
+  const { promptDialog } = useDialog();
   const { id } = useParams();
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -33,12 +35,23 @@ export default function InquiryDetailPage() {
     setBusy(type);
     try {
       if (type === "accept") {
-        const message = window.prompt("Optional response to the buyer:", "Your inquiry has been accepted. Please proceed with the next step.");
+        const message = await promptDialog({
+          title: "Accept inquiry",
+          message: "Optional response to the buyer:",
+          defaultValue: "Your inquiry has been accepted. Please proceed with the next step.",
+          confirmLabel: "Accept inquiry",
+        });
         if (message === null) return;
         await acceptInquiry(id, message);
         toast.success("Inquiry accepted.");
       } else if (type === "reject") {
-        const reason = window.prompt("Optional rejection reason:", "");
+        const reason = await promptDialog({
+          title: "Reject inquiry",
+          message: "Optional rejection reason:",
+          defaultValue: "",
+          confirmLabel: "Reject inquiry",
+          tone: "danger",
+        });
         if (reason === null) return;
         await rejectInquiry(id, reason);
         toast.success("Inquiry rejected.");

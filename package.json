@@ -21,7 +21,8 @@
     "react-hot-toast": "^2.6.1",
     "react-icons": "latest",
     "react-leaflet": "^5.0.0",
-    "react-router-dom": "latest",
+    "react-responsive-modal": "^8.0.0",
+    "react-router-dom": "^7.18.7",
     "recharts": "^3.10.1",
     "tailwindcss": "latest",
     "vite": "^8.3.5"

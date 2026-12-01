@@ -10,10 +10,12 @@ import {
 import toast from "react-hot-toast";
 import { FiShield, FiAlertTriangle } from "react-icons/fi";
 import "../../components/rentals/rental.css";
+import { useDialog } from "../../components/DialogProvider";
 
 const dateText = (value) =>
   value ? new Date(value).toISOString().slice(0, 10) : "—";
 export default function RentalCheckoutPage() {
+  const { confirmDialog } = useDialog();
   const { id } = useParams();
   const navigate = useNavigate();
   const [booking, setBooking] = useState(null);
@@ -39,9 +41,12 @@ export default function RentalCheckoutPage() {
   }, [id]);
   const pay = async () => {
     if (
-      !window.confirm(
-        "Sandbox simulation only. This does not charge a card or move money. Continue?",
-      )
+      !(await confirmDialog({
+        title: "Sandbox payment",
+        message:
+          "Sandbox simulation only. This does not charge a card or move money. Continue?",
+        confirmLabel: "Continue",
+      }))
     )
       return;
     setBusy(true);

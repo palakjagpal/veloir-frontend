@@ -28,6 +28,7 @@ import {
 } from "./DealUI";
 import { dateTime, money, userId } from "./dealHelpers";
 import { useAuth } from "../../context/AuthContext";
+import { useDialog } from "../../components/DialogProvider";
 
 const transitionMap = {
   pending: ["payment_pending", "cancelled"],
@@ -38,6 +39,7 @@ const transitionMap = {
 };
 
 export default function PurchaseDetailPage() {
+  const { promptDialog } = useDialog();
   const { id } = useParams();
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -99,7 +101,13 @@ export default function PurchaseDetailPage() {
   const changeStatus = async (status) => {
     const notes =
       status === "cancelled"
-        ? window.prompt("Cancellation reason:", "")
+        ? await promptDialog({
+            title: "Cancel purchase",
+            message: "Cancellation reason:",
+            defaultValue: "",
+            confirmLabel: "Cancel purchase",
+            tone: "danger",
+          })
         : statusNotes;
     if (status === "cancelled" && notes === null) return;
     setBusy(`status:${status}`);

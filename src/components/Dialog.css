@@ -1,0 +1,24 @@
+/* Layout-only overrides so react-responsive-modal reuses the app's existing
+   modal card (.dl-modal), buttons (.btn) and fields (.dl-field). */
+.veloir-dialog-overlay {
+  z-index: 9990;
+  background: rgba(9, 37, 50, 0.55);
+}
+.react-responsive-modal-modal.veloir-dialog {
+  width: calc(100% - 2.4rem);
+  max-width: 460px;
+  margin: 1.2rem;
+  padding: 28px 26px 22px;
+  font-family: inherit;
+}
+.veloir-dialog .veloir-dialog-message {
+  margin: 8px 0 16px;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.veloir-dialog .dl-field {
+  margin-bottom: 8px;
+}
+.veloir-dialog .dl-modal-foot .btn {
+  cursor: pointer;
+}

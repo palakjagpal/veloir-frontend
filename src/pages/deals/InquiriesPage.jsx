@@ -7,6 +7,7 @@ import Layout from "../../components/Layout";
 import { acceptInquiry, getInquiries, rejectInquiry } from "../../services/dealsService";
 import { EmptyState, ErrorState, LoadingState, Pager, PageHeader, StatusBadge, BikeMini, Deadline } from "./DealUI";
 import { effectiveExpiryStatus, userId } from "./dealHelpers";
+import { useDialog } from "../../components/DialogProvider";
 
 const TABS = [
   { value: "", label: "All" },
@@ -16,6 +17,7 @@ const TABS = [
 const STATUSES = ["", "pending", "accepted", "rejected", "expired", "converted"];
 
 export default function InquiriesPage() {
+  const { promptDialog } = useDialog();
   const { user } = useAuth();
   const [role, setRole] = useState("");
   const [status, setStatus] = useState("");
@@ -40,7 +42,13 @@ export default function InquiriesPage() {
 
   const runAction = async (id, type) => {
     const promptText = type === "accept" ? "Optional response to the buyer:" : "Optional rejection reason:";
-    const message = window.prompt(promptText, "");
+    const message = await promptDialog({
+      title: type === "accept" ? "Accept inquiry" : "Reject inquiry",
+      message: promptText,
+      defaultValue: "",
+      confirmLabel: type === "accept" ? "Accept inquiry" : "Reject inquiry",
+      tone: type === "accept" ? "default" : "danger",
+    });
     if (message === null) return;
     setBusy(`${type}:${id}`);
     try {

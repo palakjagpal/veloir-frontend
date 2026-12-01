@@ -7,8 +7,10 @@ import { acceptCounterOffer, acceptOffer, counterOffer, getOffer, rejectOffer, w
 import { BikeMini, Deadline, ErrorState, LoadingState, PageHeader, PersonRow, StatusBadge } from "./DealUI";
 import { dateTime, effectiveExpiryStatus, money, userId } from "./dealHelpers";
 import { useAuth } from "../../context/AuthContext";
+import { useDialog } from "../../components/DialogProvider";
 
 export default function OfferDetailPage() {
+  const { promptDialog } = useDialog();
   const { id } = useParams();
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -41,7 +43,13 @@ export default function OfferDetailPage() {
         if (purchaseId) { navigate(`/purchases/${purchaseId}`); return; }
       }
       if (type === "reject") {
-        const reason = window.prompt("Optional rejection reason:", "");
+        const reason = await promptDialog({
+          title: "Reject offer",
+          message: "Optional rejection reason:",
+          defaultValue: "",
+          confirmLabel: "Reject offer",
+          tone: "danger",
+        });
         if (reason === null) return;
         await rejectOffer(id, reason); toast.success("Offer rejected.");
       }

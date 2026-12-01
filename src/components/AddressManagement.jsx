@@ -25,6 +25,7 @@ import "./AddressManagement.css";
 import markerIcon2x from "leaflet/dist/images/marker-icon-2x.png";
 import markerIcon from "leaflet/dist/images/marker-icon.png";
 import markerShadow from "leaflet/dist/images/marker-shadow.png";
+import { useDialog } from "./DialogProvider";
 
 // Configure Leaflet's marker assets for Vite builds.
 delete L.Icon.Default.prototype._getIconUrl;
@@ -151,6 +152,7 @@ function LocationSuggestions({ items, onChoose, busy }) {
 }
 
 export default function AddressManagement({ mode = "account", onUseAddress }) {
+  const { confirmDialog } = useDialog();
   const listingMode = mode === "listing";
   const [addresses, setAddresses] = useState([]);
   const [listLoading, setListLoading] = useState(true);
@@ -547,7 +549,12 @@ export default function AddressManagement({ mode = "account", onUseAddress }) {
   };
 
   const deleteAddress = async (address) => {
-    const confirmed = window.confirm(`Delete this address?\n\n${address.fullAddress}, ${address.city}, ${address.state}`);
+    const confirmed = await confirmDialog({
+      title: "Delete address",
+      message: `Delete this address?\n\n${address.fullAddress}, ${address.city}, ${address.state}`,
+      confirmLabel: "Delete",
+      tone: "danger",
+    });
     if (!confirmed) return;
     setDeletingId(address._id);
     setNotice({ type: "", text: "" });

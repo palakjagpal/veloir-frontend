@@ -23,6 +23,7 @@ import {
 } from "react-icons/fi";
 import toast from "react-hot-toast";
 import "../../components/rentals/rental.css";
+import { useDialog } from "../../components/DialogProvider";
 
 const dateText = (value) =>
   value ? new Date(value).toISOString().slice(0, 10) : "—";
@@ -125,6 +126,7 @@ function EvidenceForm({ bookingId, label, onSubmit, busy }) {
 }
 
 export default function RentalDetailPage() {
+  const { confirmDialog, promptDialog } = useDialog();
   const { id } = useParams();
   const { user } = useAuth();
   const [booking, setBooking] = useState(null);
@@ -190,34 +192,48 @@ export default function RentalDetailPage() {
         ? submitPickupEvidence(id, payload)
         : submitReturnEvidence(id, payload),
     );
-  const submitCancellation = (event) => {
+  const submitCancellation = async (event) => {
     event.preventDefault();
     const reason = cancellationReason.trim();
     if (reason.length < 5) {
       toast.error("Please enter a cancellation reason (at least 5 characters).");
       return;
     }
-    if (!window.confirm("Cancel this booking? Reserved dates will be released.")) return;
+    if (
+      !(await confirmDialog({
+        title: "Cancel booking",
+        message: "Cancel this booking? Reserved dates will be released.",
+        confirmLabel: "Cancel booking",
+        cancelLabel: "Keep booking",
+        tone: "danger",
+      }))
+    )
+      return;
     perform("cancel", async () => {
       const result = await cancelRental(id, reason);
       setCancellationReason("");
       return result;
     });
   };
-  const requestDecision = (decision) => {
+  const requestDecision = async (decision) => {
     let message = "";
     if (decision === "decline") {
-      const entered = window.prompt(
-        "Optional reason for declining:",
-        "Dates are not suitable",
-      );
+      const entered = await promptDialog({
+        title: "Decline rental request",
+        message: "Optional reason for declining:",
+        defaultValue: "Dates are not suitable",
+        confirmLabel: "Continue",
+      });
       if (entered === null) return;
       message = entered;
     }
     if (
-      !window.confirm(
-        `${decision === "accept" ? "Accept" : "Decline"} this rental request?`,
-      )
+      !(await confirmDialog({
+        title: `${decision === "accept" ? "Accept" : "Decline"} rental request`,
+        message: `${decision === "accept" ? "Accept" : "Decline"} this rental request?`,
+        confirmLabel: decision === "accept" ? "Accept" : "Decline",
+        tone: decision === "accept" ? "default" : "danger",
+      }))
     )
       return;
     perform(decision, () => decideRental(id, decision, message));
@@ -486,11 +502,14 @@ export default function RentalDetailPage() {
                     <button
                       className="vr-btn vr-btn-mint"
                       disabled={!!busyAction}
-                      onClick={() => {
+                      onClick={async () => {
                         if (
-                          window.confirm(
-                            "Record return of the security deposit in SANDBOX? This will not move any money.",
-                          )
+                          await confirmDialog({
+                            title: "Release security deposit",
+                            message:
+                              "Record return of the security deposit in SANDBOX? This will not move any money.",
+                            confirmLabel: "Record release",
+                          })
                         )
                           perform("deposit", () =>
                             releaseSandboxRentalDeposit(id),
