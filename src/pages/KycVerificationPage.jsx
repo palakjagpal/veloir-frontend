@@ -274,7 +274,6 @@ export default function KycVerificationPage() {
               ["Sell", status?.canSell, "Approved licence + listing RC"],
               ["Rent a bike", status?.canRent, "Approved licence + selected bike RC check"],
               ["Trade", status?.canTrade, "Approved licence + listing RC"],
-              ["Ownership Transfer", status?.canTransferOwnership, "Approved Driving Licence"],
             ].map(([label, ready, requirement]) => (
               <div className="kyc-capability" key={label}>
                 {ready ? <FiCheckCircle className="ready" /> : <FiClock />}

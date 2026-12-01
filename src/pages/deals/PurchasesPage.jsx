@@ -24,7 +24,6 @@ const STATUSES = [
   "pending",
   "payment_pending",
   "payment_completed",
-  "ownership_transfer_pending",
   "completed",
   "cancelled",
   "disputed",
@@ -58,7 +57,7 @@ export default function PurchasesPage() {
         <PageHeader
           eyebrow="Ownership"
           title="Purchases"
-          description="Track payment, delivery readiness and the road to ownership."
+          description="Track payment, delivery readiness and completion of your purchases."
         />
         <div className="deal-tabs">
           {TABS.map((tab) => (

@@ -137,14 +137,3 @@ export const updatePayment = (id, payload) =>
         method: "PUT",
         body: JSON.stringify(payload),
     });
-
-export const initiateOwnershipTransfer = (
-    id,
-    notes = ""
-) =>
-    api(`/api/purchases/${id}/transfer`, {
-        method: "POST",
-        body: JSON.stringify({
-            notes,
-        }),
-    });

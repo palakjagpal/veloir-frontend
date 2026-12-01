@@ -172,21 +172,3 @@ export const updatePayment = (
     method: "PUT",
     body: JSON.stringify(payload),
   });
-
-export const initiateTransfer = (
-  id,
-  notes = ""
-) =>
-  api(`/api/purchases/${id}/transfer`, {
-    method: "POST",
-    body: JSON.stringify({
-      notes,
-    }),
-  });
-
-/*
-  This endpoint needs the small backend addition
-  shown in section 8 below.
-*/
-export const getTransfer = (id) =>
-  api(`/api/purchases/transfer/${id}`);

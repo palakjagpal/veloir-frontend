@@ -1,22 +1,19 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import {
   FiArrowLeft,
   FiCheckCircle,
   FiCreditCard,
-  FiFileText,
   FiMail,
   FiMapPin,
   FiPhone,
   FiRefreshCw,
-  FiShield,
   FiTruck,
 } from "react-icons/fi";
 import toast from "react-hot-toast";
 import Layout from "../../components/Layout";
 import {
   getPurchase,
-  initiateTransfer,
   updatePayment,
   updatePurchaseStatus,
 } from "../../services/dealsService";
@@ -37,15 +34,13 @@ import { useDialog } from "../../components/DialogProvider";
 const transitionMap = {
   pending: ["cancelled"],
   payment_pending: ["cancelled"],
-  payment_completed: ["ownership_transfer_pending", "cancelled"],
-  ownership_transfer_pending: ["completed", "cancelled"],
+  payment_completed: ["completed", "cancelled"],
   disputed: ["completed", "cancelled"],
 };
 
 export default function PurchaseDetailPage() {
   const { promptDialog } = useDialog();
   const { id } = useParams();
-  const navigate = useNavigate();
   const { user } = useAuth();
   const [purchase, setPurchase] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -57,7 +52,6 @@ export default function PurchaseDetailPage() {
     paymentAmount: "",
   });
   const [statusNotes, setStatusNotes] = useState("");
-  const [transferNotes, setTransferNotes] = useState("");
 
   const load = async () => {
     setLoading(true);
@@ -79,12 +73,15 @@ export default function PurchaseDetailPage() {
   const paymentDone =
     purchase &&
     ["completed", "success"].includes(purchase.paymentDetails?.paymentStatus) &&
-    ["payment_completed", "ownership_transfer_pending", "completed"].includes(
+    ["payment_completed", "completed"].includes(
       purchase.status,
     );
   const nextStatuses = useMemo(
-    () => transitionMap[purchase?.status] || [],
-    [purchase?.status],
+    () =>
+      (transitionMap[purchase?.status] || []).filter(
+        (next) => next !== "completed" || sellerView,
+      ),
+    [purchase?.status, sellerView],
   );
 
   const submitPayment = async (paymentStatus) => {
@@ -128,21 +125,6 @@ export default function PurchaseDetailPage() {
       await load();
     } catch (err) {
       toast.error(err.message || "Unable to update purchase status.");
-    } finally {
-      setBusy("");
-    }
-  };
-
-  const startTransfer = async () => {
-    setBusy("transfer");
-    try {
-      const res = await initiateTransfer(id, transferNotes);
-      toast.success("Ownership transfer initiated.");
-      const transferId = res.data?.transfer?._id;
-      if (transferId) navigate(`/transfers/${transferId}`);
-      else await load();
-    } catch (err) {
-      toast.error(err.message || "Unable to initiate transfer.");
     } finally {
       setBusy("");
     }
@@ -202,19 +184,10 @@ export default function PurchaseDetailPage() {
                     label="Payment completed"
                     date={purchase.paymentDetails?.paymentDate}
                     done={
-                      [
-                        "payment_completed",
-                        "ownership_transfer_pending",
-                        "completed",
-                      ].includes(purchase.status)
+                      ["payment_completed", "completed"].includes(
+                        purchase.status,
+                      )
                     }
-                  />
-                  <Timeline
-                    label="Ownership transfer"
-                    date={purchase.ownershipTransferDetails?.transferredAt}
-                    done={["ownership_transfer_pending", "completed"].includes(
-                      purchase.status,
-                    )}
                   />
                   <Timeline
                     label="Completed"
@@ -255,7 +228,7 @@ export default function PurchaseDetailPage() {
                         <strong>{money(purchase.finalPrice)}</strong> with{" "}
                         {purchase.seller?.name || "the seller"}. Once they
                         receive it, they will mark the payment as completed here
-                        and the ownership transfer can begin.
+                        and the seller will hand the bike over to you.
                       </p>
                       {purchase.seller?.phone && (
                         <a
@@ -278,8 +251,7 @@ export default function PurchaseDetailPage() {
                 {sellerView &&
                   ["pending", "payment_pending", "payment_completed"].includes(
                     purchase.status,
-                  ) &&
-                  !purchase.ownershipTransfer && (
+                  ) && (
                     <div className="deal-form">
                       <div className="section-heading">
                         <h3>
@@ -353,53 +325,6 @@ export default function PurchaseDetailPage() {
                       )}
                     </div>
                   )}
-                {purchase.status === "payment_completed" &&
-                  !purchase.ownershipTransfer && (
-                    <div className="deal-form">
-                      <div className="section-heading">
-                        <h3>
-                          <FiShield /> Ownership transfer
-                        </h3>
-                      </div>
-                      <textarea
-                        maxLength={500}
-                        placeholder="Transfer notes (optional)"
-                        value={transferNotes}
-                        onChange={(e) => setTransferNotes(e.target.value)}
-                      />
-                      <button
-                        className="deal-btn deal-btn-dark full"
-                        disabled={busy === "transfer"}
-                        onClick={startTransfer}
-                      >
-                        Initiate ownership transfer
-                      </button>
-                    </div>
-                  )}
-                {purchase.ownershipTransfer && (
-                  <div className="deal-form">
-                    <div className="section-heading">
-                      <h3>
-                        <FiFileText /> Transfer started
-                      </h3>
-                    </div>
-                    <p className="deal-note">
-                      Status:{" "}
-                      <strong>
-                        {purchase.ownershipTransfer.status?.replaceAll(
-                          "_",
-                          " ",
-                        )}
-                      </strong>
-                    </p>
-                    <Link
-                      className="deal-btn deal-btn-dark full"
-                      to={`/transfers/${purchase.ownershipTransfer._id}`}
-                    >
-                      Open transfer details
-                    </Link>
-                  </div>
-                )}
                 {nextStatuses.length > 0 && (
                   <div className="deal-form">
                     <div className="section-heading">
@@ -419,12 +344,6 @@ export default function PurchaseDetailPage() {
                           .replace(/\b\w/g, (c) => c.toUpperCase())}
                       </button>
                     ))}
-                    {nextStatuses.includes("ownership_transfer_pending") && (
-                      <small className="deal-note">
-                        Use the ownership-transfer button above rather than
-                        changing this status manually.
-                      </small>
-                    )}
                     <textarea
                       maxLength={500}
                       placeholder="Optional status notes"

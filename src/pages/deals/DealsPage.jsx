@@ -70,7 +70,7 @@ export default function DealsPage() {
             <section className="deal-hub-grid">
               <HubCard icon={<FiInbox />} title="Inquiries" text="Respond to buyer interest and move accepted inquiries toward purchase." to="/inquiries" />
               <HubCard icon={<FiDollarSign />} title="Offers" text="Review offers, send counter-offers and accept the right price." to="/offers" />
-              <HubCard icon={<FiShoppingBag />} title="Purchases" text="Track payment, purchase status and ownership transfer." to="/purchases" />
+              <HubCard icon={<FiShoppingBag />} title="Purchases" text="Track payment and purchase status." to="/purchases" />
             </section>
           </>
         )}

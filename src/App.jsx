@@ -36,8 +36,7 @@ import {
   OffersPage,
   OfferDetailPage,
   PurchasesPage,
-  PurchaseDetailPage,
-  TransferDetailPage
+  PurchaseDetailPage
 } from "./pages/deals";
 import MyRentalsPage from "./pages/rentals/MyRentalsPage";
 import RentalStartPage from "./pages/rentals/RentalStartPage";
@@ -106,7 +105,6 @@ export default function App() {
         <Route path="/offers/:id" element={guard(<OfferDetailPage />)} />
         <Route path="/purchases" element={guard(<PurchasesPage />)} />
         <Route path="/purchases/:id" element={guard(<PurchaseDetailPage />)} />
-        <Route path="/transfers/:id" element={guard(<TransferDetailPage />)} />
 
         {/* Rentals — isolated from existing buy/sell/trade and deals routes */}
         <Route path="/rentals/new/:bikeId" element={<RentalStartPage />} />
