@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { FiArrowLeft, FiCheck, FiChevronRight, FiClock, FiDollarSign, FiEdit3, FiShoppingBag, FiX } from "react-icons/fi";
 import toast from "react-hot-toast";
 import Layout from "../../components/Layout";
-import { acceptCounterOffer, acceptOffer, counterOffer, getOffer, rejectOffer, withdrawOffer } from "../../services/dealsService";
+import { acceptCounterOffer, acceptOffer, counterOffer, getOffer, rejectCounterOffer, rejectOffer, withdrawOffer } from "../../services/dealsService";
 import { BikeMini, Deadline, ErrorState, LoadingState, PageHeader, PersonRow, StatusBadge } from "./DealUI";
 import { dateTime, effectiveExpiryStatus, money, userId } from "./dealHelpers";
 import { useAuth } from "../../context/AuthContext";
@@ -67,6 +67,10 @@ export default function OfferDetailPage() {
         const purchaseId = res.data?.purchase?._id;
         if (purchaseId) { navigate(`/purchases/${purchaseId}`); return; }
       }
+      if (type === "rejectCounter") {
+        await rejectCounterOffer(id, extra);
+        toast.success("Counter-offer rejected.");
+      }
       await load();
     } catch (err) { toast.error(err.message || "Action failed."); }
     finally { setBusy(""); }
@@ -93,7 +97,7 @@ export default function OfferDetailPage() {
               {offer.message && <div className="deal-response"><strong>Offer message</strong><p>{offer.message}</p></div>}
               <div className="counter-history">
                 <div className="section-heading"><h2>Negotiation history</h2><span><FiClock /> {offer.counterOffers?.length || 0} counter-offers</span></div>
-                {offer.counterOffers?.length ? offer.counterOffers.map((counter, index) => <div className="counter-row" key={`${counter.createdAt}-${index}`}><div><strong>{money(counter.offeredPrice)}</strong><p>{counter.message || "No message"}</p><small>{counter.madeBy?.name || "User"} · {dateTime(counter.createdAt)}</small></div><div className="counter-actions">{counter.status === "pending" && <StatusBadge status="pending" />}{counter.status !== "pending" && <StatusBadge status={counter.status} />}{buyerView && status === "countered" && counter.status === "pending" && <button className="deal-btn deal-btn-green" disabled={!!busy} onClick={() => doAction("acceptCounter", index)}><FiCheck /> Accept</button>}</div></div>) : <p className="deal-muted">No counter-offers yet.</p>}
+                {offer.counterOffers?.length ? offer.counterOffers.map((counter, index) => <div className="counter-row" key={`${counter.createdAt}-${index}`}><div><strong>{money(counter.offeredPrice)}</strong><p>{counter.message || "No message"}</p><small>{counter.madeBy?.name || "User"} · {dateTime(counter.createdAt)}</small></div><div className="counter-actions">{counter.status === "pending" && <StatusBadge status="pending" />}{counter.status !== "pending" && <StatusBadge status={counter.status} />}{buyerView && status === "countered" && counter.status === "pending" && <><button className="deal-btn deal-btn-green" disabled={!!busy} onClick={() => doAction("acceptCounter", index)}><FiCheck /> Accept</button><button className="deal-btn deal-btn-danger" disabled={!!busy} onClick={() => doAction("rejectCounter", index)}><FiX /> Reject</button></>}</div></div>) : <p className="deal-muted">No counter-offers yet.</p>}
               </div>
             </section>
             <aside className="deal-panel deal-panel-side">

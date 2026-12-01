@@ -39,6 +39,8 @@ import TradeRequestModal from "../components/deals/TradeRequestModal";
 import TradeStatusBadge from "../components/TradeStatusBadge";
 
 import { getUserId } from "../lib/inquiryUtils";
+import { useDialog } from "../components/DialogProvider";
+import toast from "react-hot-toast";
 
 export default function BikeDetailsPage() {
   const { id } = useParams();
@@ -46,6 +48,8 @@ export default function BikeDetailsPage() {
   const location = useLocation();
 
   const { user } = useAuth();
+  const { confirmDialog } = useDialog();
+  const [soldBusy, setSoldBusy] = useState(false);
 
   const [showInquiry, setShowInquiry] =
     useState(false);
@@ -334,6 +338,12 @@ export default function BikeDetailsPage() {
       return;
     }
 
+    if (!user.isPhoneVerified) {
+      toast.error("Verify your mobile number before sending an inquiry.");
+      navigate("/settings", { state: { openPhoneVerification: true, from: location } });
+      return;
+    }
+
     if (canInquire) {
       setShowInquiry(true);
     }
@@ -380,7 +390,7 @@ export default function BikeDetailsPage() {
   const transactions = [];
 
   if (
-    bike.isForSale !== false
+    bike.status !== "sold" && bike.isForSale !== false
   ) {
     transactions.push({
       key: "buy",
@@ -388,14 +398,14 @@ export default function BikeDetailsPage() {
     });
   }
 
-  if (bike.isForRent) {
+  if (bike.status !== "sold" && bike.isForRent) {
     transactions.push({
       key: "rent",
       label: "For Rent",
     });
   }
 
-  if (bike.isForTrade) {
+  if (bike.status !== "sold" && bike.isForTrade) {
     transactions.push({
       key: "trade",
       label: "For Trade",
@@ -533,6 +543,8 @@ export default function BikeDetailsPage() {
             {/* TRANSACTION / CONDITION / APPROVAL BADGES */}
 
             <div className="details-badges">
+
+              {bike.status === "sold" && <span className="sold-status-badge">Sold</span>}
 
               {transactions.map(
                 (transaction) => (
@@ -707,6 +719,35 @@ export default function BikeDetailsPage() {
                   </button>
                 )}
               </div>
+
+              {isOwnListing && bike.status !== "sold" && bike.status !== "rented" && (
+                <button
+                  type="button"
+                  className="btn btn-sold-action"
+                  disabled={soldBusy || tradeRequestLocked}
+                  onClick={async () => {
+                    const confirmed = await confirmDialog({
+                      title: "Mark this bike as sold?",
+                      message: "This will remove the listing from active buy/sell results and prevent new inquiries and offers. Existing conversations will remain accessible.",
+                      confirmLabel: "Mark as sold",
+                      tone: "danger",
+                    });
+                    if (!confirmed) return;
+                    setSoldBusy(true);
+                    try {
+                      const response = await api(`/api/bikes/${bike._id}/sold`, { method: "PATCH" });
+                      setBike((previous) => ({ ...previous, ...(response.data || {}), status: "sold", isAvailable: false }));
+                      toast.success("Bike marked as sold.");
+                    } catch (error) {
+                      toast.error(error.message || "Unable to mark this bike as sold.");
+                    } finally {
+                      setSoldBusy(false);
+                    }
+                  }}
+                >
+                  {soldBusy ? "Updating…" : "Mark as Sold"}
+                </button>
+              )}
 
               {/* CONTACT SELLER */}
 

@@ -10,6 +10,7 @@ import { useWishlist } from "../hooks/useWishlist";
 
 // Compute transaction badges
 function getTransactionTypes(bike) {
+  if (bike.status === "sold") return [];
   const types = [];
   if (bike.isForSale !== false) types.push({ key: "buy", label: "Buy" });
   if (bike.isForRent) types.push({ key: "rent", label: "Rent" });
@@ -43,6 +44,9 @@ export function BikeCard({ bike, type }) {
         />
         {bike.isFeatured && (
           <span className="featured-badge">Featured</span>
+        )}
+        {bike.status === "sold" && (
+          <span className="sold-status-badge bike-card-sold-badge">Sold</span>
         )}
         {bike.rentalStatus && (
           <span className={`bike-rented-badge bike-rental-status-${bike.rentalStatus}`}>

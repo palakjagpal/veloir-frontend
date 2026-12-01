@@ -4,3 +4,28 @@
 @media (max-width:600px){.deal-page{padding-left:16px;padding-right:16px}.deal-stat-grid{grid-template-columns:1fr}.deal-form-grid{grid-template-columns:1fr}.span-2{grid-column:auto}.deal-filters{align-items:stretch;flex-direction:column}.deal-filters .deal-btn{width:100%}.deal-panel{padding:17px}.deal-offer-summary{grid-template-columns:1fr}.deal-bike-mini img{width:72px;height:60px}.deal-modal{padding:18px}.deal-modal-actions{flex-direction:column}.deal-modal-actions .deal-btn{width:100%}}
 
 .deal-status-superseded{background:#edf0f1;color:#68777a}
+
+
+/* Inquiry conversation */
+.inquiry-chat-panel { margin-top: 22px; }
+.inquiry-chat-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+.inquiry-chat-heading h2 { display: flex; align-items: center; gap: 9px; margin: 0 0 5px; }
+.inquiry-chat-heading p { margin: 0; color: #71817f; font-size: 13px; }
+.inquiry-chat-heading > span { color: #71817f; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.inquiry-chat-messages { display: flex; flex-direction: column; gap: 12px; max-height: 420px; overflow-y: auto; padding: 4px 2px 16px; }
+.inquiry-chat-message { max-width: min(82%, 680px); padding: 12px 14px; border-radius: 14px; background: #f2f6f3; align-self: flex-start; overflow-wrap: anywhere; }
+.inquiry-chat-message.mine { align-self: flex-end; background: #e5f2ed; }
+.inquiry-chat-message-meta { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.inquiry-chat-message-meta strong { font-size: 12px; color: #24423e; }
+.inquiry-chat-message-meta time { font-size: 10px; color: #788b87; }
+.inquiry-chat-message p { margin: 0; white-space: pre-wrap; font-size: 14px; line-height: 1.55; color: #243d39; }
+.inquiry-chat-composer { display: flex; align-items: flex-end; gap: 12px; border-top: 1px solid #e8eeeb; padding-top: 16px; }
+.inquiry-chat-composer textarea { flex: 1; min-width: 0; resize: vertical; border: 1px solid #dce6e1; border-radius: 10px; padding: 12px; font: inherit; }
+.inquiry-chat-closed { margin: 12px 0 0; }
+.inquiry-unread-count { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; margin-left: 5px; border-radius: 20px; padding: 0 5px; background: #cce8dd; color: #174d40; font-size: 10px; font-weight: 800; }
+@media (max-width: 640px) {
+  .inquiry-chat-heading { align-items: flex-start; }
+  .inquiry-chat-composer { flex-direction: column; align-items: stretch; }
+  .inquiry-chat-composer .deal-btn { justify-content: center; }
+  .inquiry-chat-message { max-width: 94%; }
+}

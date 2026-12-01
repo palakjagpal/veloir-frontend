@@ -29,6 +29,7 @@ export default function SendInquiryModal({
   const [form, setForm] =
     useState({
       message: "",
+      purchaseTimeline: "",
       buyerPhone:
         user?.phone || "",
       buyerEmail:
@@ -74,17 +75,12 @@ export default function SendInquiryModal({
   ) => {
     event.preventDefault();
 
-    if (!form.message.trim()) {
-      toast.error(
-        "Message is required."
-      );
+    if (!form.purchaseTimeline) {
+      toast.error("Please select when you are planning to buy this bike.");
       return;
     }
 
-    if (
-      form.message.trim()
-        .length > 1000
-    ) {
+    if (form.message.trim().length > 1000) {
       toast.error(
         "Message cannot exceed 1000 characters."
       );
@@ -154,10 +150,25 @@ export default function SendInquiryModal({
 
         <form onSubmit={submit}>
           <label>
-            Message
+            When are you planning to buy my bike? *
+            <select
+              required
+              value={form.purchaseTimeline}
+              onChange={(event) => set("purchaseTimeline", event.target.value)}
+            >
+              <option value="">Select your purchase timeline</option>
+              <option value="within_7_days">Within 7 Days</option>
+              <option value="7_15_days">7–15 Days</option>
+              <option value="after_15_days">After 15 Days</option>
+              <option value="after_30_days">After 30 Days</option>
+              <option value="not_decided">Not Decided</option>
+            </select>
+          </label>
+
+          <label>
+            Message (optional)
 
             <textarea
-              required
               maxLength={1000}
               rows={5}
               placeholder="Tell the seller what you would like to know…"

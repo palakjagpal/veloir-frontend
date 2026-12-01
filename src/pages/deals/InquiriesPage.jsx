@@ -90,19 +90,23 @@ export default function InquiriesPage() {
                       <div className="deal-card-title-row"><StatusBadge status={effective} /><Deadline expiresAt={inquiry.expiresAt} /></div>
                       <p className="deal-message">{inquiry.message}</p>
                       <div className="deal-data-grid">
+                        <span>Purchase timeline <strong>{{ within_7_days: "Within 7 Days", "7_15_days": "7–15 Days", after_15_days: "After 15 Days", after_30_days: "After 30 Days", not_decided: "Not Decided" }[inquiry.purchaseTimeline] || "Not Decided"}</strong></span>
                         <span>Proposed price <strong>₹{Number(inquiry.proposedPrice || inquiry.bike?.price || 0).toLocaleString("en-IN")}</strong></span>
                         <span>Created <strong>{new Date(inquiry.createdAt).toLocaleDateString("en-IN")}</strong></span>
                       </div>
                     </div>
                   </div>
                   <div className="deal-card-actions">
-                    <Link className="deal-icon-link" title="View inquiry" to={`/inquiries/${inquiry._id}`}><FiEye /></Link>
-                    {sellerCanAct && effective === "pending" && (
+                    <Link className="deal-icon-link" title={inquiry.unreadCount ? `${inquiry.unreadCount} unread message(s)` : "View inquiry"} to={`/inquiries/${inquiry._id}`}>
+                      <FiEye />{inquiry.unreadCount > 0 && <span className="inquiry-unread-count">{inquiry.unreadCount}</span>}
+                    </Link>
+                    {sellerCanAct && effective === "pending" && inquiry.bike?.status === "available" && inquiry.bike?.isAvailable !== false && (
                       <>
                         <button className="deal-btn deal-btn-green" disabled={busy === `accept:${inquiry._id}`} onClick={() => runAction(inquiry._id, "accept")}><FiCheck /> Accept</button>
                         <button className="deal-btn deal-btn-danger" disabled={busy === `reject:${inquiry._id}`} onClick={() => runAction(inquiry._id, "reject")}><FiX /> Reject</button>
                       </>
                     )}
+                    {sellerCanAct && effective === "pending" && (inquiry.bike?.status === "sold" || inquiry.bike?.isAvailable === false) && <span className="deal-muted">Listing unavailable — history only</span>}
                   </div>
                 </article>
               );
