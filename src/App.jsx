@@ -1,4 +1,4 @@
-import { Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes, useParams } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext";
 import ScrollToTop from "./components/ScrollToTop";
 import HomePage from "./pages/HomePage";
@@ -41,12 +41,17 @@ import {
 } from "./pages/deals";
 import MyRentalsPage from "./pages/rentals/MyRentalsPage";
 import RentalStartPage from "./pages/rentals/RentalStartPage";
-import RentalCheckoutPage from "./pages/rentals/RentalCheckoutPage";
 import RentalDetailPage from "./pages/rentals/RentalDetailPage";
 import OwnerRentalManagementPage from "./pages/rentals/OwnerRentalManagementPage";
 import AdminRentalDisputesPage from "./pages/rentals/AdminRentalDisputesPage";
 
 // Small helper to keep the route table readable.
+// Online checkout was removed; old checkout links open the booking instead.
+function RentalCheckoutRedirect() {
+  const { id } = useParams();
+  return <Navigate to={`/rentals/${id}`} replace />;
+}
+
 const guard = (element, roles) => (
   <ProtectedRoute roles={roles}>{element}</ProtectedRoute>
 );
@@ -106,7 +111,7 @@ export default function App() {
         {/* Rentals — isolated from existing buy/sell/trade and deals routes */}
         <Route path="/rentals/new/:bikeId" element={<RentalStartPage />} />
         <Route path="/rentals" element={guard(<MyRentalsPage />)} />
-        <Route path="/rentals/:id/checkout" element={guard(<RentalCheckoutPage />)} />
+        <Route path="/rentals/:id/checkout" element={<RentalCheckoutRedirect />} />
         <Route path="/rentals/:id" element={guard(<RentalDetailPage />)} />
         <Route path="/rental-management" element={guard(<OwnerRentalManagementPage />)} />
 
