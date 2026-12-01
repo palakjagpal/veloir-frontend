@@ -68,6 +68,9 @@ function downloadCsv(data) {
   });
   addSection("Activity trend", (data.trend || []).map((item) => [item.date, `Users ${item.users} | Listings ${item.listings} | Purchases ${item.purchases} | Rentals ${item.rentals}`]));
   addSection("Top viewed listings", (data.topViewed || []).map((item) => [item.title || `${item.brand || "Bike"} ${item.model || ""}`, item.views]));
+  addSection("Review rating trend", (data.reviewTrend || []).map((item) => [item.date, `Average ${item.averageRating}/5 | Reviews ${item.reviewCount} | Good ${item.good} | Partial ${item.partial} | Bad ${item.bad}`]));
+  addSection("Highest rated bikes", (data.topRatedBikes || []).map((item) => [item.title, `${item.averageRating}/5 (${item.reviewCount} reviews)`]));
+  addSection("Lowest rated bikes", (data.lowestRatedBikes || []).map((item) => [item.title, `${item.averageRating}/5 (${item.reviewCount} reviews)`]));
 
   const csv = rows.map((row) => row.map((cell) => {
     const value = String(cell ?? "");
@@ -176,6 +179,33 @@ function RankedList({ items, valueLabel = "Listings" }) {
   );
 }
 
+function RatedBikeList({ items, emptyMessage, accent = "good" }) {
+  const ratingTone = accent === "bad"
+    ? "bg-[#fff0ed] text-[#b85643]"
+    : "bg-[#edf6f1] text-[#3d7b68]";
+
+  if (!items?.length) {
+    return <p className="py-8 text-center text-xs text-[#8b9993]">{emptyMessage || "No rated bikes found for this period."}</p>;
+  }
+
+  return (
+    <div className="space-y-3">
+      {items.map((item) => (
+        <div key={item.bikeId} className="flex items-center justify-between gap-3 rounded-xl border border-[#edf2ee] bg-[#fcfdfc] p-3">
+          <div className="min-w-0">
+            <p className="truncate text-xs font-extrabold text-[#31534d]">{item.title || `${item.brand || "Bike"} ${item.model || ""}`}</p>
+            <p className="mt-1 text-[10px] text-[#8a9991]">{number(item.reviewCount)} {item.reviewCount === 1 ? "review" : "reviews"}</p>
+          </div>
+          <div className="flex shrink-0 items-center gap-2">
+            <span className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-extrabold ${ratingTone}`}><Star size={12} /> {Number(item.averageRating || 0).toFixed(2)} / 5</span>
+            <Link to={`/admin/listings/${item.bikeId}`} className="text-[10px] font-bold text-[#4b806f] hover:underline">View</Link>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function QuickLink({ to, icon: Icon, title, description }) {
   return (
     <Link to={to} className="group flex min-w-0 items-center gap-3 rounded-xl border border-[#e6ede7] bg-[#fcfdfc] p-3 transition hover:border-[#a9cdbd] hover:bg-[#f4faf6]">
@@ -226,6 +256,9 @@ export default function AdminAnalyticsPage() {
   const breakdowns = report?.breakdowns || {};
   const trend = report?.trend || [];
   const topViewed = report?.topViewed || [];
+  const reviewTrend = report?.reviewTrend || [];
+  const topRatedBikes = report?.topRatedBikes || [];
+  const lowestRatedBikes = report?.lowestRatedBikes || [];
   const dateLabel = useMemo(() => {
     if (period === "all") return "All recorded activity";
     const start = report?.range?.startAt ? new Date(report.range.startAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "Selected period";
@@ -345,8 +378,56 @@ export default function AdminAnalyticsPage() {
             <StatusChart title="Purchases" subtitle="Purchase progress, completion and cancellation" items={breakdowns.purchasesByStatus} color="#b38c55" />
             <StatusChart title="Rental bookings" subtitle="Request, active, completed and cancelled booking states" items={breakdowns.rentalsByStatus} color="#4b8d7d" />
             <StatusChart title="Trade requests" subtitle="Trade proposals and completion states" items={breakdowns.tradesByStatus} color="#8a82a9" />
-            <StatusChart title="Review ratings" subtitle="Customer ratings submitted in this period" items={breakdowns.reviewRatings} color="#c49b55" />
             <StatusChart title="Rental disputes" subtitle="Dispute review status across bookings" items={breakdowns.rentalDisputesByStatus} color="#c87967" />
+          </section>
+
+          <section className="space-y-4">
+            <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <h2 className="text-[15px] font-extrabold text-[#153c45]">Review & rating analytics</h2>
+                <p className="mt-1 text-xs leading-5 text-[#81908a]">Review quality, star distribution and rating performance for {dateLabel.toLowerCase()}.</p>
+              </div>
+              <span className="text-[10px] font-semibold text-[#8a9991]">Good: 4–5★ · Partial: 3★ · Bad: 1–2★</span>
+            </div>
+
+            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+              <MetricCard icon={Star} label="Average rating" value={`${Number(summary.averageReviewRating || 0).toFixed(2)} / 5`} detail={`${number(summary.reviewCount)} reviews in this period`} tone="gold" />
+              <MetricCard icon={CheckCircle2} label="Good reviews" value={number(summary.goodReviews)} detail={`${Number(summary.goodReviewPercentage || 0).toFixed(1)}% · 4–5 stars`} tone="mint" />
+              <MetricCard icon={Activity} label="Partial reviews" value={number(summary.partialReviews)} detail={`${Number(summary.partialReviewPercentage || 0).toFixed(1)}% · 3 stars`} tone="navy" />
+              <MetricCard icon={AlertTriangle} label="Bad reviews" value={number(summary.badReviews)} detail={`${Number(summary.badReviewPercentage || 0).toFixed(1)}% · 1–2 stars`} tone="rose" />
+            </div>
+
+            <div className="grid gap-4 xl:grid-cols-2">
+              <StatusChart title="Review quality" subtitle="Good, partial and bad reviews grouped by star rating" items={breakdowns.reviewQuality} color="#4b8d7d" />
+              <StatusChart title="Star rating distribution" subtitle="Number of 1, 2, 3, 4 and 5-star reviews" items={breakdowns.reviewRatings} color="#c49b55" />
+            </div>
+
+            <div className="grid gap-4 xl:grid-cols-[1.2fr_1fr_1fr]">
+              <SectionCard title="Average rating trend" subtitle="Average star rating and review volume over time">
+                {reviewTrend.length ? (
+                  <div className="h-[245px] w-full">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <LineChart data={reviewTrend} margin={{ top: 8, right: 12, left: -12, bottom: 2 }}>
+                        <CartesianGrid stroke="#edf2ee" vertical={false} />
+                        <XAxis dataKey="date" tick={{ fontSize: 10, fill: "#8a9991" }} tickLine={false} axisLine={false} minTickGap={22} />
+                        <YAxis yAxisId="rating" domain={[0, 5]} ticks={[0, 1, 2, 3, 4, 5]} tick={{ fontSize: 10, fill: "#8a9991" }} tickLine={false} axisLine={false} />
+                        <YAxis yAxisId="volume" orientation="right" allowDecimals={false} tick={{ fontSize: 10, fill: "#8a9991" }} tickLine={false} axisLine={false} />
+                        <Tooltip contentStyle={TOOLTIP_STYLE} formatter={(value, name) => [name === "Average rating" ? `${Number(value).toFixed(2)} / 5` : number(value), name]} />
+                        <Legend wrapperStyle={{ fontSize: 10 }} />
+                        <Line yAxisId="rating" type="monotone" dataKey="averageRating" name="Average rating" stroke="#c49b55" strokeWidth={2.5} dot={{ r: 3 }} activeDot={{ r: 5 }} />
+                        <Line yAxisId="volume" type="monotone" dataKey="reviewCount" name="Review count" stroke="#4b8d7d" strokeWidth={2} dot={false} activeDot={{ r: 4 }} />
+                      </LineChart>
+                    </ResponsiveContainer>
+                  </div>
+                ) : <EmptyChart message="No review activity is available for this period." />}
+              </SectionCard>
+              <SectionCard title="Highest rated bikes" subtitle="Bikes with the strongest average rating in this period">
+                <RatedBikeList items={topRatedBikes} accent="good" emptyMessage="No rated bikes found in this period." />
+              </SectionCard>
+              <SectionCard title="Needs attention" subtitle="Bikes with the lowest average rating in this period">
+                <RatedBikeList items={lowestRatedBikes} accent="bad" emptyMessage="No low-rated bikes found in this period." />
+              </SectionCard>
+            </div>
           </section>
 
           <section className="grid gap-4 lg:grid-cols-3">
@@ -373,10 +454,8 @@ export default function AdminAnalyticsPage() {
               </div>
               <Link to="/admin/document-review" className="mt-5 inline-flex items-center gap-1 text-xs font-bold text-[#4b806f] hover:underline">Open document reviews <ArrowRight size={13} /></Link>
             </SectionCard>
-            <SectionCard title="Community & quality" subtitle="Reviews and newsletter audience">
+            <SectionCard title="Newsletter audience" subtitle="Subscriber growth and current audience">
               <div className="space-y-3">
-                <div className="flex items-center justify-between rounded-xl bg-[#f7faf7] p-3"><span className="inline-flex items-center gap-2 text-xs font-semibold text-[#61766d]"><Star size={15} className="text-[#c79a4e]" /> Average review rating</span><strong className="text-lg text-[#153c45]">{Number(summary.averageReviewRating || 0).toFixed(2)} / 5</strong></div>
-                <div className="flex items-center justify-between rounded-xl bg-[#f7faf7] p-3"><span className="text-xs font-semibold text-[#61766d]">Reviews in period</span><strong className="text-lg text-[#153c45]">{number(summary.reviewCount)}</strong></div>
                 <div className="flex items-center justify-between rounded-xl bg-[#f7faf7] p-3"><span className="text-xs font-semibold text-[#61766d]">Active newsletter subscribers</span><strong className="text-lg text-[#153c45]">{number(summary.activeNewsletterSubscribers)}</strong></div>
                 <div className="flex items-center justify-between rounded-xl bg-[#f7faf7] p-3"><span className="text-xs font-semibold text-[#61766d]">All newsletter records</span><strong className="text-lg text-[#153c45]">{number(summary.totalNewsletterSubscribers)}</strong></div>
                 <div className="flex items-center justify-between rounded-xl bg-[#f7faf7] p-3"><span className="text-xs font-semibold text-[#61766d]">New signups in period</span><strong className="text-lg text-[#153c45]">{number(summary.newsletterSignups)}</strong></div>
@@ -434,7 +513,7 @@ export default function AdminAnalyticsPage() {
 
           <div className="flex flex-col gap-2 rounded-xl border border-[#e6ede7] bg-[#f8fbf8] px-4 py-3 text-[10px] leading-5 text-[#819089] sm:flex-row sm:items-start">
             <CheckCircle2 size={14} className="mt-0.5 shrink-0 text-[#5b927f]" />
-            <p>Reporting notes: inventory, listing availability, moderation queues, user roles, views and open disputes are current snapshots. New-record activity follows the selected creation date range; purchase and trade completions use completion dates, rental completions use actual return dates, and rental payments use their recorded paid dates. Completed purchase value uses recorded final prices; rental payment totals use owner-marked completed payments and are not Veloir platform revenue. Bike listing types can overlap. The trend for “All time” displays the latest 12 months for readability while its totals cover all records.</p>
+            <p>Reporting notes: inventory, listing availability, moderation queues, user roles, views and open disputes are current snapshots. New-record activity follows the selected creation date range; purchase and trade completions use completion dates, rental completions use actual return dates, and rental payments use their recorded paid dates. Completed purchase value uses recorded final prices; rental payment totals use owner-marked completed payments and are not Veloir platform revenue. Bike listing types can overlap. Review quality is derived from stored star ratings only: good = 4–5, partial = 3 and bad = 1–2; written comments are not sentiment-classified. The trend for “All time” displays the latest 12 months for readability while its totals cover all records.</p>
           </div>
         </>
       ) : null}
