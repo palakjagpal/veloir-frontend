@@ -10,6 +10,8 @@ import ForgotPasswordPage from "./pages/ForgotPasswordPage";
 import ResetPasswordPage from "./pages/ResetPasswordPage";
 import ProtectedRoute from "./components/ProtectedRoute";
 import BikeDetailsPage from "./pages/BikeDetailsPage";
+import MessagesPage from "./pages/MessagesPage";
+import { ChatProvider } from "./context/ChatContext";
 import WishlistPage from "./pages/WishlistPage";
 import CreateBikeListingPage from "./pages/CreateBikeListingPage";
 import MyBikesPage from "./pages/MyBikesPage";
@@ -61,6 +63,7 @@ const guard = (element, roles) => (
 export default function App() {
   return (
     <AuthProvider>
+      <ChatProvider>
       <AdminAuthProvider>
       <ScrollToTop />
       <Routes>
@@ -68,6 +71,7 @@ export default function App() {
         <Route path="/" element={<HomePage />} />
         <Route path="/bikes" element={<BikesPage />} />
         <Route path="/bikes/:id" element={<BikeDetailsPage />} />
+        <Route path="/messages" element={guard(<MessagesPage />)} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
@@ -123,6 +127,7 @@ export default function App() {
         <Route path="*" element={<HomePage />} />
       </Routes>
       </AdminAuthProvider>
+      </ChatProvider>
     </AuthProvider>
   );
 }

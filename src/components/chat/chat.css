@@ -1,0 +1,277 @@
+/* Veloir chat skin: uses the site's Manrope/Manrope-family typography and brand palette. */
+.veloir-chat-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 12000;
+  display: grid;
+  place-items: center;
+  padding: 22px;
+  background: rgba(4, 22, 29, .62);
+  backdrop-filter: blur(7px);
+}
+.veloir-chat-modal {
+  width: min(920px, 100%);
+  height: min(760px, calc(100vh - 44px));
+  min-height: 440px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid rgba(9, 37, 50, .12);
+  border-radius: 22px;
+  box-shadow: 0 28px 90px rgba(0, 0, 0, .28);
+}
+.veloir-chat-modal-heading {
+  min-height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  color: #092532;
+  border-bottom: 1px solid #e8eff0;
+  font-weight: 800;
+}
+.veloir-chat-modal-heading > div { display: inline-flex; align-items: center; gap: 10px; }
+.veloir-chat-modal-heading > div svg { color: #4b9e8d; font-size: 19px; }
+.veloir-chat-modal-heading button,
+.veloir-chat-icon-action {
+  width: 36px;
+  height: 36px;
+  display: inline-grid;
+  place-items: center;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #47616a;
+  cursor: pointer;
+  transition: background .18s ease, color .18s ease;
+}
+.veloir-chat-modal-heading button:hover,
+.veloir-chat-icon-action:hover { background: #edf5f3; color: #092532; }
+.veloir-chat-modal-heading button svg { font-size: 19px; }
+.veloir-chat-state {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 28px;
+  color: #64777e;
+  text-align: center;
+}
+.veloir-chat-state button {
+  border: 0;
+  border-radius: 10px;
+  padding: 10px 16px;
+  background: #092532;
+  color: white;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.veloir-chat-spinner {
+  width: 28px;
+  height: 28px;
+  border: 3px solid #e1ece9;
+  border-top-color: #4b9e8d;
+  border-radius: 50%;
+  animation: veloir-chat-spin .75s linear infinite;
+}
+@keyframes veloir-chat-spin { to { transform: rotate(360deg); } }
+
+.veloir-chat-room {
+  min-height: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #fff;
+  font-family: "Manrope", "Quicksand", sans-serif;
+}
+.veloir-chat-toolbar {
+  min-height: 68px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 18px;
+  border-bottom: 1px solid #e8eff0;
+  background: #fff;
+}
+.veloir-chat-peer { min-width: 0; display: flex; align-items: center; gap: 11px; }
+.veloir-chat-peer-avatar,
+.veloir-inbox-avatar {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #e4f2ed;
+  color: #1c6d60;
+  font-weight: 800;
+}
+.veloir-chat-peer-copy { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.veloir-chat-peer-copy strong { overflow: hidden; color: #092532; font-size: 14px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+.veloir-chat-peer-copy span { overflow: hidden; color: #819197; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+.veloir-chat-toolbar-actions { display: flex; align-items: center; gap: 4px; }
+.veloir-chat-icon-action:disabled { opacity: .55; cursor: wait; }
+.veloir-chat-kit { min-height: 0; flex: 1; position: relative; }
+.veloir-chat-loading-overlay { position: absolute; inset: 0; z-index: 4; display: flex; align-items: center; justify-content: center; gap: 10px; background: rgba(247,250,249,.8); color: #63777d; font-size: 12px; font-weight: 700; }
+.veloir-chat-loading-overlay .veloir-chat-spinner { width: 20px; height: 20px; border-width: 2px; }
+.veloir-chat-kit > .cs-main-container {
+  height: 100%;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: #f7faf9 !important;
+  font-family: "Manrope", "Quicksand", sans-serif !important;
+}
+.veloir-chat-kit .cs-chat-container { background: #f7faf9 !important; }
+.veloir-chat-kit .cs-message-list { background: #f7faf9 !important; padding: 18px 16px 12px !important; }
+.veloir-chat-kit .cs-message-list__scroll-wrapper { scroll-behavior: smooth; }
+.veloir-chat-kit .cs-message__content {
+  border-radius: 15px !important;
+  padding: 10px 13px !important;
+  box-shadow: 0 2px 8px rgba(9, 37, 50, .04);
+  font-family: "Manrope", "Quicksand", sans-serif !important;
+  font-size: 13px !important;
+  line-height: 1.55 !important;
+}
+.veloir-chat-kit .cs-message--outgoing .cs-message__content { background: #dff1eb !important; color: #143d3b !important; }
+.veloir-chat-kit .cs-message--incoming .cs-message__content { background: #fff !important; color: #243c44 !important; border: 1px solid #e7eeee; }
+.veloir-chat-kit .cs-message__sent-time,
+.veloir-chat-kit .cs-message__sender-name { color: #89999e !important; font-family: "Manrope", sans-serif !important; font-size: 10px !important; }
+.veloir-chat-kit .cs-message-input {
+  border-top: 1px solid #e4eceb !important;
+  background: #fff !important;
+  padding: 10px 12px !important;
+}
+.veloir-chat-kit .cs-message-input__content-editor-wrapper {
+  border: 1px solid #dce8e5 !important;
+  border-radius: 13px !important;
+  background: #f8fbfa !important;
+}
+.veloir-chat-kit .cs-message-input__content-editor {
+  min-height: 40px !important;
+  max-height: 110px !important;
+  color: #18343c !important;
+  font-family: "Manrope", sans-serif !important;
+  font-size: 13px !important;
+}
+.veloir-chat-kit .cs-button--send { color: #1f776a !important; }
+.veloir-chat-kit .cs-message-input__content-editor[data-placeholder]:empty:before { color: #9aa9ad !important; }
+.veloir-chat-message-status { display: inline-flex; align-items: center; gap: 3px; color: #87969b; font-size: 9px; }
+.veloir-chat-message-status.read { color: #278b7b; }
+.veloir-chat-message-status svg { font-size: 11px; }
+.veloir-chat-load-older { display: flex; justify-content: center; padding: 0 0 12px; }
+.veloir-chat-load-older button { border: 0; background: transparent; color: #368b7b; font: inherit; font-size: 11px; font-weight: 800; cursor: pointer; }
+.veloir-chat-load-older button:disabled { opacity: .5; cursor: wait; }
+.veloir-chat-empty-prompts {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: 50%;
+  width: min(440px, calc(100% - 36px));
+  transform: translate(-50%, -54%);
+  text-align: center;
+  pointer-events: none;
+}
+.veloir-chat-empty-prompts > * { pointer-events: auto; }
+.veloir-chat-welcome-mark { width: 42px; height: 42px; display: grid; place-items: center; margin: 0 auto 10px; border-radius: 14px; background: #e7f3ef; color: #277c6d; font-size: 19px; }
+.veloir-chat-empty-prompts strong { color: #153640; font-size: 14px; font-weight: 800; }
+.veloir-chat-empty-prompts p { margin: 5px auto 14px; color: #829197; font-size: 11px; line-height: 1.5; }
+.veloir-chat-prompt-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; }
+.veloir-chat-prompt-list button {
+  max-width: 100%;
+  padding: 8px 11px;
+  border: 1px solid #dcebe6;
+  border-radius: 999px;
+  background: rgba(255,255,255,.94);
+  color: #315d5c;
+  font: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color .18s ease, background .18s ease, transform .18s ease;
+}
+.veloir-chat-prompt-list button:hover { transform: translateY(-1px); border-color: #82bcb0; background: #f0f8f5; }
+.veloir-chat-prompt-list button:disabled { opacity: .6; cursor: wait; }
+.veloir-chat-room-compact .veloir-chat-toolbar { min-height: 62px; }
+.veloir-chat-room-compact .veloir-chat-kit { min-height: 0; }
+
+.veloir-messages-page { padding-top: 30px; padding-bottom: 54px; }
+.veloir-messages-title-row { display: flex; justify-content: space-between; align-items: end; margin: 0 0 22px; }
+.veloir-messages-title-row .eyebrow { margin: 0 0 6px; color: #4a9688; font-size: 10px; font-weight: 900; letter-spacing: .16em; }
+.veloir-messages-title-row h1 { margin: 0; color: #092532; font-family: "Comfortaa", sans-serif; font-size: clamp(25px, 4vw, 34px); font-weight: 700; }
+.veloir-messages-title-row p:not(.eyebrow) { margin: 7px 0 0; color: #7a8b90; font-size: 13px; }
+.veloir-inbox-shell {
+  height: min(720px, calc(100vh - 235px));
+  min-height: 500px;
+  display: grid;
+  grid-template-columns: minmax(290px, 360px) minmax(0, 1fr);
+  overflow: hidden;
+  border: 1px solid #e2ebea;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 18px 55px rgba(9, 37, 50, .07);
+}
+.veloir-inbox-sidebar { min-width: 0; display: flex; flex-direction: column; border-right: 1px solid #e6eeee; background: #fff; }
+.veloir-inbox-search { height: 62px; flex: 0 0 auto; display: flex; align-items: center; gap: 9px; padding: 0 15px; border-bottom: 1px solid #edf1f1; color: #8a9a9f; }
+.veloir-inbox-search input { width: 100%; border: 0; outline: 0; background: transparent; color: #1d3b44; font: inherit; font-size: 12px; }
+.veloir-inbox-list { min-height: 0; overflow-y: auto; }
+.veloir-inbox-item {
+  width: 100%;
+  min-height: 88px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 12px;
+  border: 0;
+  border-bottom: 1px solid #f0f3f3;
+  background: white;
+  text-align: left;
+  cursor: pointer;
+  transition: background .16s ease;
+}
+.veloir-inbox-item:hover { background: #f7faf9; }
+.veloir-inbox-item.active { background: #edf6f3; box-shadow: inset 3px 0 #4a9e8d; }
+.veloir-inbox-avatar { width: 38px; height: 38px; }
+.veloir-inbox-avatar img,
+.veloir-inbox-bike-thumb img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.veloir-inbox-item-main { min-width: 0; flex: 1; }
+.veloir-inbox-item-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.veloir-inbox-item-top strong { overflow: hidden; color: #1a3942; font-size: 11px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+.veloir-inbox-item-top time { flex: 0 0 auto; color: #9ba8ac; font-size: 9px; }
+.veloir-inbox-bike-name { display: block; margin-top: 3px; overflow: hidden; color: #4d847b; font-size: 9px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+.veloir-inbox-item-main p { margin: 3px 0 0; overflow: hidden; color: #849297; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+.veloir-inbox-unread { flex: 0 0 auto; min-width: 19px; height: 19px; display: grid; place-items: center; padding: 0 5px; border-radius: 20px; background: #287e70; color: white; font-size: 9px; font-weight: 800; }
+.veloir-inbox-bike-thumb { width: 30px; height: 30px; flex: 0 0 auto; overflow: hidden; border-radius: 8px; background: #eef3f2; }
+.veloir-inbox-empty,
+.veloir-inbox-placeholder { min-height: 220px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 28px; color: #87969b; text-align: center; }
+.veloir-inbox-empty svg,
+.veloir-inbox-placeholder svg { color: #7ab2a6; font-size: 25px; }
+.veloir-inbox-empty strong,
+.veloir-inbox-placeholder h2 { margin: 0; color: #24434b; font-size: 15px; }
+.veloir-inbox-empty span,
+.veloir-inbox-placeholder p { max-width: 230px; margin: 0; color: #87969b; font-size: 11px; line-height: 1.5; }
+.veloir-inbox-thread { min-width: 0; min-height: 0; }
+.veloir-inbox-thread > .veloir-chat-room { height: 100%; }
+.veloir-inbox-placeholder { height: 100%; background: #f8fbfa; }
+
+@media (max-width: 760px) {
+  .veloir-chat-modal-backdrop { padding: 0; }
+  .veloir-chat-modal { width: 100%; height: 100dvh; min-height: 0; border: 0; border-radius: 0; }
+  .veloir-chat-modal-heading { min-height: 54px; }
+  .veloir-inbox-shell { height: auto; min-height: min(700px, calc(100dvh - 210px)); grid-template-columns: 1fr; }
+  .veloir-inbox-sidebar { max-height: 250px; border-right: 0; border-bottom: 1px solid #e6eeee; }
+  .veloir-inbox-thread { min-height: 420px; }
+  .veloir-messages-page { padding-top: 20px; }
+}
+@media (max-width: 480px) {
+  .veloir-inbox-shell { min-height: calc(100dvh - 190px); }
+  .veloir-chat-toolbar { padding: 8px 12px; }
+  .veloir-chat-empty-prompts { width: calc(100% - 20px); }
+  .veloir-chat-prompt-list button { font-size: 9px; }
+}

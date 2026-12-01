@@ -37,6 +37,7 @@ import SendInquiryModal from "../components/deals/SendInquiryModal";
 import MakeOfferModal from "../components/deals/MakeOfferModal";
 import TradeRequestModal from "../components/deals/TradeRequestModal";
 import TradeStatusBadge from "../components/TradeStatusBadge";
+import ChatModal from "../components/chat/ChatModal";
 
 import { getUserId } from "../lib/inquiryUtils";
 import { useDialog } from "../components/DialogProvider";
@@ -59,6 +60,8 @@ export default function BikeDetailsPage() {
 
   const [showTrade, setShowTrade] =
     useState(false);
+
+  const [showChat, setShowChat] = useState(false);
 
   const {
     isWishlisted,
@@ -379,6 +382,18 @@ export default function BikeDetailsPage() {
     if (!isOwnListing && bikeAvailable && !tradeNotAvailable && bike.isForTrade) {
       setShowTrade(true);
     }
+  };
+
+  const handleOpenChat = () => {
+    if (!user) {
+      navigate("/login", { state: { from: location } });
+      return;
+    }
+    if (isOwnListing) {
+      toast.error("You cannot start a chat with yourself.");
+      return;
+    }
+    setShowChat(true);
   };
 
   /*
@@ -1347,13 +1362,9 @@ export default function BikeDetailsPage() {
                 <button
                   type="button"
                   className="seller-btn"
-                  onClick={
-                    handleSendInquiry
-                  }
-                  disabled={
-                    !!user &&
-                    !canInquire
-                  }
+                  onClick={handleOpenChat}
+                  disabled={!!user && isOwnListing}
+                  title={isOwnListing ? "You cannot chat with yourself" : "Start a real-time chat with the seller"}
                 >
                   <FiMessageCircle />
                   Chat
@@ -1682,6 +1693,10 @@ export default function BikeDetailsPage() {
             navigate(trade?._id ? `/trades/${trade._id}` : "/trades");
           }}
         />
+      )}
+
+      {showChat && (
+        <ChatModal bike={bike} onClose={() => setShowChat(false)} />
       )}
 
     </Layout>

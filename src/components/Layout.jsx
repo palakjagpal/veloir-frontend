@@ -25,6 +25,7 @@ import {
 } from "react-icons/fi";
 import toast from "react-hot-toast";
 import { useAuth } from "../context/AuthContext";
+import { useChat } from "../context/ChatContext";
 import { getImageUrl, api } from "../lib/api";
 import usePendingInquiryCount from "../hooks/usePendingInquiryCount";
 import { getUserId } from "../lib/inquiryUtils";
@@ -46,11 +47,13 @@ function Header() {
   const [scrolled, setScrolled] = useState(false);
   const [showDropdown, setShowDropdown] = useState(false);
   const { user, logout } = useAuth();
+  const { unreadCount: chatUnreadCount } = useChat();
   const navigate = useNavigate();
   const location = useLocation();
   const pendingInquiries = usePendingInquiryCount(
     user ? getUserId(user) : null,
   );
+  const chatBadge = chatUnreadCount > 0 ? (chatUnreadCount > 99 ? "99+" : chatUnreadCount) : null;
   const badge =
     pendingInquiries > 0
       ? pendingInquiries > 99
@@ -173,6 +176,13 @@ function Header() {
                 </Link>
               )}
               <Link
+                to="/messages"
+                className="mobile-nav-link"
+                onClick={() => setOpen(false)}
+              >
+                <FiMessageCircle /> Messages {chatBadge && <span className="nav-badge">{chatBadge}</span>}
+              </Link>
+              <Link
                 to="/inquiries"
                 className="mobile-nav-link"
                 onClick={() => setOpen(false)}
@@ -229,6 +239,17 @@ function Header() {
         <Link className="icon-button desktop" to="/bikes">
           <FiSearch />
         </Link>
+        {user && (
+          <Link
+            className={`icon-button desktop ${chatBadge ? "has-badge" : ""}`}
+            to="/messages"
+            title={chatBadge ? `${chatUnreadCount} unread chat messages` : "Messages"}
+            aria-label={chatBadge ? `${chatUnreadCount} unread chat messages` : "Messages"}
+          >
+            <FiMessageCircle />
+            {chatBadge && <span className="nav-badge">{chatBadge}</span>}
+          </Link>
+        )}
         <button
           type="button"
           className={`icon-button desktop ${badge ? "has-badge" : ""}`}
@@ -340,6 +361,13 @@ function Header() {
                     <FiFileText /> Document Review
                   </Link>
                 )}
+                <Link
+                  to="/messages"
+                  className="dropdown-item"
+                  onClick={() => setShowDropdown(false)}
+                >
+                  <FiMessageCircle /> Messages {chatBadge && <span className="nav-badge">{chatBadge}</span>}
+                </Link>
                 <Link
                   to="/inquiries"
                   className="dropdown-item"
