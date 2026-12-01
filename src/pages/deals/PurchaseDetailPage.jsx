@@ -5,7 +5,9 @@ import {
   FiCheckCircle,
   FiCreditCard,
   FiFileText,
+  FiMail,
   FiMapPin,
+  FiPhone,
   FiRefreshCw,
   FiShield,
   FiTruck,
@@ -30,9 +32,11 @@ import { dateTime, money, userId } from "./dealHelpers";
 import { useAuth } from "../../context/AuthContext";
 import { useDialog } from "../../components/DialogProvider";
 
+// Payment status (pending / completed) is set only by the seller through the payment
+// form below, so it is not offered as a manual status change here.
 const transitionMap = {
-  pending: ["payment_pending", "cancelled"],
-  payment_pending: ["payment_completed", "cancelled"],
+  pending: ["cancelled"],
+  payment_pending: ["cancelled"],
   payment_completed: ["ownership_transfer_pending", "cancelled"],
   ownership_transfer_pending: ["completed", "cancelled"],
   disputed: ["completed", "cancelled"],
@@ -51,7 +55,6 @@ export default function PurchaseDetailPage() {
     method: "upi",
     transactionId: "",
     paymentAmount: "",
-    paymentStatus: "success",
   });
   const [statusNotes, setStatusNotes] = useState("");
   const [transferNotes, setTransferNotes] = useState("");
@@ -72,6 +75,13 @@ export default function PurchaseDetailPage() {
   }, [id]);
 
   const buyerView = purchase && userId(purchase.buyer) === userId(user);
+  const sellerView = purchase && userId(purchase.seller) === userId(user);
+  const paymentDone =
+    purchase &&
+    ["completed", "success"].includes(purchase.paymentDetails?.paymentStatus) &&
+    ["payment_completed", "ownership_transfer_pending", "completed"].includes(
+      purchase.status,
+    );
   const nextStatuses = useMemo(
     () => transitionMap[purchase?.status] || [],
     [purchase?.status],
@@ -86,8 +96,8 @@ export default function PurchaseDetailPage() {
         paymentStatus,
       });
       toast.success(
-        paymentStatus === "success"
-          ? "Payment marked successful."
+        paymentStatus === "completed"
+          ? "Payment marked completed."
           : "Payment marked pending.",
       );
       await load();
@@ -196,8 +206,7 @@ export default function PurchaseDetailPage() {
                         "payment_completed",
                         "ownership_transfer_pending",
                         "completed",
-                      ].includes(purchase.status) ||
-                      purchase.paymentDetails?.paymentStatus === "success"
+                      ].includes(purchase.status)
                     }
                   />
                   <Timeline
@@ -215,14 +224,80 @@ export default function PurchaseDetailPage() {
                 </div>
               </section>
               <aside className="deal-panel deal-panel-side">
+                {!["cancelled", "disputed"].includes(purchase.status) && (
+                <div className="deal-form">
+                  <div className="section-heading">
+                    <h3>
+                      <FiCreditCard /> Payment
+                    </h3>
+                    <StatusBadge
+                      status={
+                        paymentDone ? "payment_completed" : "payment_pending"
+                      }
+                    />
+                  </div>
+                  <small className="deal-note">
+                    Payment is made directly between buyer and seller. Nothing
+                    is paid through Veloir.
+                  </small>
+                </div>
+                )}
                 {buyerView &&
                   ["pending", "payment_pending"].includes(purchase.status) && (
                     <div className="deal-form">
                       <div className="section-heading">
                         <h3>
-                          <FiCreditCard /> Payment details
+                          <FiPhone /> Contact the seller to pay
                         </h3>
                       </div>
+                      <p className="deal-note">
+                        Agree the payment of{" "}
+                        <strong>{money(purchase.finalPrice)}</strong> with{" "}
+                        {purchase.seller?.name || "the seller"}. Once they
+                        receive it, they will mark the payment as completed here
+                        and the ownership transfer can begin.
+                      </p>
+                      {purchase.seller?.phone && (
+                        <a
+                          className="deal-btn deal-btn-light full"
+                          href={`tel:${purchase.seller.phone}`}
+                        >
+                          <FiPhone /> {purchase.seller.phone}
+                        </a>
+                      )}
+                      {purchase.seller?.email && (
+                        <a
+                          className="deal-btn deal-btn-light full"
+                          href={`mailto:${purchase.seller.email}`}
+                        >
+                          <FiMail /> {purchase.seller.email}
+                        </a>
+                      )}
+                    </div>
+                  )}
+                {sellerView &&
+                  ["pending", "payment_pending", "payment_completed"].includes(
+                    purchase.status,
+                  ) &&
+                  !purchase.ownershipTransfer && (
+                    <div className="deal-form">
+                      <div className="section-heading">
+                        <h3>
+                          <FiCheckCircle /> Update payment status
+                        </h3>
+                      </div>
+                      <p className="deal-note">
+                        The buyer will contact you. Mark the payment as
+                        completed only after you have received it.
+                      </p>
+                      {purchase.buyer?.phone && (
+                        <a
+                          className="deal-btn deal-btn-light full"
+                          href={`tel:${purchase.buyer.phone}`}
+                        >
+                          <FiPhone /> {purchase.buyer.phone}
+                        </a>
+                      )}
                       <select
                         value={payment.method}
                         onChange={(e) =>
@@ -237,7 +312,7 @@ export default function PurchaseDetailPage() {
                         <option value="other">Other</option>
                       </select>
                       <input
-                        placeholder="Transaction ID"
+                        placeholder="Reference / transaction ID (optional)"
                         value={payment.transactionId}
                         onChange={(e) =>
                           setPayment((p) => ({
@@ -249,7 +324,7 @@ export default function PurchaseDetailPage() {
                       <input
                         type="number"
                         min="0"
-                        placeholder={`Amount (default ${purchase.finalPrice})`}
+                        placeholder={`Amount received (default ${purchase.finalPrice})`}
                         value={payment.paymentAmount}
                         onChange={(e) =>
                           setPayment((p) => ({
@@ -258,24 +333,24 @@ export default function PurchaseDetailPage() {
                           }))
                         }
                       />
-                      <button
-                        className="deal-btn deal-btn-green full"
-                        disabled={busy === "payment"}
-                        onClick={() => submitPayment("success")}
-                      >
-                        <FiCheckCircle /> Mark payment successful
-                      </button>
-                      <button
-                        className="deal-btn deal-btn-light full"
-                        disabled={busy === "payment"}
-                        onClick={() => submitPayment("pending")}
-                      >
-                        Save as payment pending
-                      </button>
-                      <small className="deal-note">
-                        This connects to your current manual payment-status API;
-                        it is not a live payment gateway.
-                      </small>
+                      {purchase.status !== "payment_completed" && (
+                        <button
+                          className="deal-btn deal-btn-green full"
+                          disabled={busy === "payment"}
+                          onClick={() => submitPayment("completed")}
+                        >
+                          <FiCheckCircle /> Mark payment completed
+                        </button>
+                      )}
+                      {purchase.status !== "payment_pending" && (
+                        <button
+                          className="deal-btn deal-btn-light full"
+                          disabled={busy === "payment"}
+                          onClick={() => submitPayment("pending")}
+                        >
+                          Mark payment pending
+                        </button>
+                      )}
                     </div>
                   )}
                 {purchase.status === "payment_completed" &&

@@ -63,6 +63,9 @@
 .vr-audit { display:grid; gap:10px; padding-left:19px; color:#52666b; font-size:12px; }
 .vr-empty { border:1px dashed #bed0c5; background:#f8fbf7; padding:32px 20px; border-radius:14px; text-align:center; color:#617477; }
 .vr-callout { padding:12px 14px; background:#fff6df; color:#785e20; border-radius:10px; font-size:13px; line-height:1.6; margin:14px 0; }
+.vr-contact { display:grid; gap:6px; margin-top:8px; }
+.vr-contact a { display:inline-flex; align-items:center; gap:8px; color:#315e59; font-size:13px; font-weight:700; text-decoration:none; word-break:break-all; }
+.vr-contact a:hover { text-decoration:underline; }
 .vr-callout-danger { background:#fff0ef; color:#963c35; }
 .vr-admin-disputes { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; align-items:start; }
 .vr-breakdown { background:#f7faf6; padding:14px; border-radius:10px; margin:12px 0; }

@@ -81,6 +81,7 @@ export function PersonRow({ label, person }) {
       <div>
         <span>{label}</span>
         <strong>{displayName(person)}</strong>
+        {person?.phone && <small>{person.phone}</small>}
         {person?.email && <small>{person.email}</small>}
       </div>
     </div>

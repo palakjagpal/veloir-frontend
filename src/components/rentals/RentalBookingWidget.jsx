@@ -132,10 +132,10 @@ export default function RentalBookingWidget({ bike }) {
               {(quote.quote.pricingSnapshot.calculation || []).map((line, index) => <div className="vr-price-line" key={`${line.label}-${index}`}><span>{line.label} × {line.units}</span><strong>{formatPrice(line.amount)}</strong></div>)}
               <div className="vr-price-line"><span>Rental charge</span><strong>{formatPrice(quote.quote.pricingSnapshot.rentalCharge)}</strong></div>
               <div className="vr-price-line"><span>Security deposit (tracked separately)</span><strong>{formatPrice(quote.quote.pricingSnapshot.securityDeposit)}</strong></div>
-              <div className="vr-price-total"><span>Total payable in sandbox checkout</span><strong>{formatPrice(quote.quote.pricingSnapshot.totalDue)}</strong></div>
-              <div className="vr-notice"><FiShield /><span>Server-calculated quote. The owner must accept before checkout. Verified driving licence and verified vehicle RC are checked again by the API.</span></div>
+              <div className="vr-price-total"><span>Estimated total (paid directly to the owner)</span><strong>{formatPrice(quote.quote.pricingSnapshot.totalDue)}</strong></div>
+              <div className="vr-notice"><FiShield /><span>Server-calculated quote. The owner must accept your request first. Payment is not taken on Veloir: after acceptance you contact the owner to pay, and the owner confirms it. Verified driving licence and verified vehicle RC are checked again by the API.</span></div>
               <button className="vr-btn vr-btn-mint" type="button" disabled={booking || quote.selfBooking || isOwner || quote.available === false} onClick={submitBooking}>{booking ? "Submitting request…" : user ? "Request this rental" : "Sign in to request rental"}</button>
-              <div className="vr-notice vr-notice-subtle"><FiClock /><span>Request dates are temporarily held while the owner decides. If accepted, payment is due by the deadline shown in My Rentals.</span></div>
+              <div className="vr-notice vr-notice-subtle"><FiClock /><span>Request dates are temporarily held while the owner decides. If accepted, contact the owner to arrange payment before the deadline shown in My Rentals.</span></div>
             </>
           )}
         </div>

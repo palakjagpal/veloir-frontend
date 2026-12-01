@@ -9,7 +9,6 @@ const query = (params = {}) => {
   return search.toString();
 };
 
-export const getRentalPaymentMode = () => api("/api/rentals/payment-mode");
 export const quoteRental = (bikeId, startDate, endDate) =>
   api(`/api/rentals/bike/${bikeId}/quote`, {
     method: "POST",
@@ -32,8 +31,12 @@ export const decideRental = (id, decision, note = "") =>
     method: "POST",
     body: JSON.stringify({ decision, note }),
   });
-export const completeSandboxRentalPayment = (id) =>
-  api(`/api/rentals/${id}/sandbox-payment`, { method: "POST" });
+// Owner only. status: "pending" | "completed" | "refunded"
+export const updateRentalPayment = (id, payload) =>
+  api(`/api/rentals/${id}/payment`, {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+  });
 export const cancelRental = (id, reason = "") =>
   api(`/api/rentals/${id}/cancel`, {
     method: "POST",
@@ -88,5 +91,5 @@ export async function uploadRentalEvidence(bookingId, files) {
   return data;
 }
 
-export const releaseSandboxRentalDeposit = (id) =>
+export const markRentalDepositReturned = (id) =>
   api(`/api/rentals/${id}/deposit/release`, { method: "POST" });

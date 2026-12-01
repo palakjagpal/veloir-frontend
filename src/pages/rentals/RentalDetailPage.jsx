@@ -13,13 +13,16 @@ import {
   submitPickupEvidence,
   submitReturnEvidence,
   uploadRentalEvidence,
-  releaseSandboxRentalDeposit,
+  markRentalDepositReturned,
+  updateRentalPayment,
 } from "../../services/rentalService";
 import {
   FiArrowLeft,
   FiCalendar,
   FiCheckCircle,
   FiClock,
+  FiMail,
+  FiPhone,
 } from "react-icons/fi";
 import toast from "react-hot-toast";
 import "../../components/rentals/rental.css";
@@ -28,6 +31,40 @@ import { useDialog } from "../../components/DialogProvider";
 const dateText = (value) =>
   value ? new Date(value).toISOString().slice(0, 10) : "—";
 const evidenceExists = (evidence) => !!evidence?.submittedAt;
+const PAYMENT_LABELS = {
+  not_due: "Not due yet",
+  pending: "Pending",
+  completed: "Completed",
+  refund_pending: "Refund pending",
+  partially_refunded: "Partially refunded",
+  refunded: "Refunded",
+};
+const METHOD_OPTIONS = [
+  ["", "Method (optional)"],
+  ["cash", "Cash"],
+  ["upi", "UPI"],
+  ["bank_transfer", "Bank transfer"],
+  ["card", "Card"],
+  ["other", "Other"],
+];
+
+function ContactLinks({ person }) {
+  if (!person?.phone && !person?.email) return null;
+  return (
+    <div className="vr-contact">
+      {person.phone && (
+        <a href={`tel:${person.phone}`}>
+          <FiPhone /> {person.phone}
+        </a>
+      )}
+      {person.email && (
+        <a href={`mailto:${person.email}`}>
+          <FiMail /> {person.email}
+        </a>
+      )}
+    </div>
+  );
+}
 
 function EvidenceForm({ bookingId, label, onSubmit, busy }) {
   const [condition, setCondition] = useState("");
@@ -134,6 +171,8 @@ export default function RentalDetailPage() {
   const [error, setError] = useState("");
   const [busyAction, setBusyAction] = useState("");
   const [cancellationReason, setCancellationReason] = useState("");
+  const [paymentMethod, setPaymentMethod] = useState("");
+  const [paymentReference, setPaymentReference] = useState("");
   const [now, setNow] = useState(Date.now());
   const [disputeType, setDisputeType] = useState("other");
   const [disputeDescription, setDisputeDescription] = useState("");
@@ -214,6 +253,37 @@ export default function RentalDetailPage() {
       setCancellationReason("");
       return result;
     });
+  };
+  const changePayment = async (status) => {
+    const copy = {
+      completed: {
+        title: "Mark payment completed",
+        message:
+          "Confirm you have received the full payment from the renter? The booking will be confirmed and the dates locked.",
+        confirmLabel: "Yes, payment received",
+      },
+      pending: {
+        title: "Set payment back to pending",
+        message:
+          "The booking returns to 'accepted' and the renter must pay again before the new deadline. Continue?",
+        confirmLabel: "Set to pending",
+      },
+      refunded: {
+        title: "Mark refund completed",
+        message:
+          "Confirm you have refunded the amount due (including any security deposit) to the renter?",
+        confirmLabel: "Yes, refunded",
+      },
+    }[status];
+    if (!(await confirmDialog(copy))) return;
+    perform("payment", () =>
+      updateRentalPayment(id, {
+        status,
+        ...(status === "completed"
+          ? { method: paymentMethod, reference: paymentReference }
+          : {}),
+      }),
+    );
   };
   const requestDecision = async (decision) => {
     let message = "";
@@ -347,6 +417,7 @@ export default function RentalDetailPage() {
                       ? `Renter: ${booking.renter?.name || "Veloir user"}`
                       : `Owner: ${booking.owner?.name || "Veloir user"}`}
                   </p>
+                  <ContactLinks person={isOwner ? booking.renter : booking.owner} />
                 </div>
               </div>
               <dl className="vr-kv">
@@ -364,7 +435,7 @@ export default function RentalDetailPage() {
                     ? new Date(booking.requestExpiresAt).toLocaleString()
                     : "—"}
                 </dd>
-                <dt>Payment deadline</dt>
+                <dt>Pay by</dt>
                 <dd>
                   {booking.paymentDeadline
                     ? new Date(booking.paymentDeadline).toLocaleString()
@@ -372,8 +443,10 @@ export default function RentalDetailPage() {
                 </dd>
                 <dt>Payment status</dt>
                 <dd>
-                  {booking.payment?.status || "not due"} (
-                  {booking.payment?.mode || "unconfigured"})
+                  {PAYMENT_LABELS[booking.payment?.status] || "Not due yet"}
+                  {booking.payment?.method
+                    ? ` (${booking.payment.method.replaceAll("_", " ")})`
+                    : ""}
                 </dd>
                 <dt>Deposit status</dt>
                 <dd>{booking.deposit?.status || "not collected"}</dd>
@@ -458,13 +531,105 @@ export default function RentalDetailPage() {
                 {isRenter &&
                   booking.status === "accepted" &&
                   booking.payment?.status === "pending" && (
-                    <Link
-                      className="vr-btn vr-btn-mint"
-                      to={`/rentals/${id}/checkout`}
-                    >
-                      Continue to checkout
-                    </Link>
+                    <div className="vr-callout">
+                      <strong>Contact the owner to pay</strong>
+                      <p style={{ margin: "6px 0 0" }}>
+                        Pay {formatPrice(p.totalDue || 0)} (rental charge +
+                        refundable security deposit) directly to the owner
+                        {booking.paymentDeadline
+                          ? ` before ${new Date(booking.paymentDeadline).toLocaleString()}`
+                          : ""}
+                        . Nothing is paid through Veloir. The owner will mark
+                        the payment as completed to confirm your booking.
+                      </p>
+                      <ContactLinks person={booking.owner} />
+                    </div>
                   )}
+                {isRenter && booking.payment?.status === "refund_pending" && (
+                  <div className="vr-callout">
+                    A refund is due to you from the owner. The owner will mark
+                    it as completed once it has been paid back.
+                    <ContactLinks person={booking.owner} />
+                  </div>
+                )}
+                {isOwner &&
+                  booking.status === "accepted" &&
+                  booking.payment?.status === "pending" && (
+                    <div className="vr-form">
+                      <h3>Payment from renter</h3>
+                      <p className="vr-muted">
+                        The renter will contact you to pay{" "}
+                        {formatPrice(p.totalDue || 0)} directly. Mark it
+                        completed once you receive it; the booking is then
+                        confirmed.
+                      </p>
+                      <ContactLinks person={booking.renter} />
+                      <label className="vr-form-label">
+                        Payment method
+                        <select
+                          className="vr-control"
+                          value={paymentMethod}
+                          onChange={(e) => setPaymentMethod(e.target.value)}
+                        >
+                          {METHOD_OPTIONS.map(([value, label]) => (
+                            <option key={value} value={value}>
+                              {label}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                      <label className="vr-form-label">
+                        Reference / note (optional)
+                        <input
+                          className="vr-control"
+                          maxLength={120}
+                          value={paymentReference}
+                          onChange={(e) => setPaymentReference(e.target.value)}
+                          placeholder="e.g. UPI transaction ID"
+                        />
+                      </label>
+                      <button
+                        className="vr-btn vr-btn-mint"
+                        disabled={!!busyAction}
+                        onClick={() => changePayment("completed")}
+                      >
+                        {busyAction === "payment"
+                          ? "Saving…"
+                          : "Mark payment completed"}
+                      </button>
+                      <p className="vr-muted">
+                        Status is <strong>Pending</strong> until you mark it
+                        completed.
+                      </p>
+                    </div>
+                  )}
+                {isOwner &&
+                  booking.status === "confirmed" &&
+                  booking.payment?.status === "completed" &&
+                  !booking.actualPickupAt &&
+                  !evidenceExists(booking.pickupEvidence?.owner) &&
+                  !evidenceExists(booking.pickupEvidence?.renter) && (
+                    <button
+                      className="vr-btn vr-btn-outline"
+                      disabled={!!busyAction}
+                      onClick={() => changePayment("pending")}
+                    >
+                      {busyAction === "payment"
+                        ? "Saving…"
+                        : "Set payment back to pending"}
+                    </button>
+                  )}
+                {isOwner && booking.payment?.status === "refund_pending" && (
+                  <button
+                    className="vr-btn vr-btn-mint"
+                    disabled={!!busyAction}
+                    onClick={() => changePayment("refunded")}
+                  >
+                    {busyAction === "payment"
+                      ? "Saving…"
+                      : "Mark refund to renter as completed"}
+                  </button>
+                )}
                 {canCancel && (
                   <form className="vr-form vr-cancel-form" onSubmit={submitCancellation}>
                     <p className="vr-muted">
@@ -505,20 +670,20 @@ export default function RentalDetailPage() {
                       onClick={async () => {
                         if (
                           await confirmDialog({
-                            title: "Release security deposit",
+                            title: "Security deposit returned",
                             message:
-                              "Record return of the security deposit in SANDBOX? This will not move any money.",
-                            confirmLabel: "Record release",
+                              "Confirm that you have returned the security deposit to the renter?",
+                            confirmLabel: "Yes, returned",
                           })
                         )
                           perform("deposit", () =>
-                            releaseSandboxRentalDeposit(id),
+                            markRentalDepositReturned(id),
                           );
                       }}
                     >
                       {busyAction === "deposit"
-                        ? "Recording deposit release…"
-                        : "Release security deposit (sandbox)"}
+                        ? "Saving…"
+                        : "Mark security deposit as returned"}
                     </button>
                   )}
                 {canPickup && (
