@@ -29,7 +29,8 @@ export default function RegisterPage() {
       setSuccess(response.msg || "Account created. You can now sign in.");
       setTimeout(() => navigate("/login"), 1400);
     } catch (requestError) {
-      setError(requestError.message);
+      // The register endpoint reports "already registered" as `msg`, not `message`.
+      setError(requestError.msg || requestError.message);
     } finally {
       setBusy(false);
     }
