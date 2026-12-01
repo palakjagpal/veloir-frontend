@@ -4,11 +4,14 @@ import { FiArrowRight, FiBriefcase, FiCheckCircle, FiDollarSign, FiInbox, FiShop
 import Layout from "../../components/Layout";
 import { getInquiries, getOffers, getPurchases, getTrades } from "../../services/dealsService";
 import { LoadingState, ErrorState } from "./DealUI";
-import { effectiveExpiryStatus } from "./dealHelpers";
+import { effectiveExpiryStatus, tradeBadgeFor, userId } from "./dealHelpers";
+import { useAuth } from "../../context/AuthContext";
+import TradeStatusBadge from "../../components/TradeStatusBadge";
 
 const countBy = (items, field, value) => items.filter((x) => field(x) === value).length;
 
 export default function DealsPage() {
+  const { user } = useAuth();
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
 
@@ -48,8 +51,12 @@ export default function DealsPage() {
       activePurchases: data.purchases.filter((x) => !["completed", "cancelled"].includes(x.status)).length,
       trades: data.trades.length,
       activeTrades: data.trades.filter((x) => ["pending", "countered", "accepted"].includes(x.status)).length,
+      incomingTrades: data.trades.filter((x) => {
+        const b = tradeBadgeFor(x, userId(user));
+        return b?.status === "requested" && b.incoming;
+      }).length,
     };
-  }, [data]);
+  }, [data, user]);
 
   return (
     <Layout>
@@ -79,7 +86,7 @@ export default function DealsPage() {
               <HubCard icon={<FiInbox />} title="Inquiries" text="Respond to buyer interest and move accepted inquiries toward purchase." to="/inquiries" />
               <HubCard icon={<FiDollarSign />} title="Offers" text="Review offers, send counter-offers and accept the right price." to="/offers" />
               <HubCard icon={<FiShoppingBag />} title="Purchases" text="Track payment and purchase status." to="/purchases" />
-              <HubCard icon={<FiRepeat />} title="Trade Management" text="Review trade requests, negotiate with counter offers and approve completed exchanges." to="/trades" />
+              <HubCard icon={<FiRepeat />} title="Trade Management" text="Review trade requests, negotiate with counter offers and approve completed exchanges." to="/trades" badge={stats.incomingTrades > 0 ? <TradeStatusBadge status="requested" incoming /> : null} />
             </section>
           </>
         )}
@@ -97,11 +104,11 @@ function Stat({ icon, label, value, note }) {
   );
 }
 
-function HubCard({ icon, title, text, to }) {
+function HubCard({ icon, title, text, to, badge }) {
   return (
     <Link to={to} className="deal-hub-card">
       <div className="deal-hub-icon">{icon}</div>
-      <div><h2>{title}</h2><p>{text}</p></div>
+      <div><h2>{title}</h2>{badge}<p>{text}</p></div>
       <FiArrowRight />
     </Link>
   );

@@ -287,6 +287,7 @@ export default function BikeDetailsPage() {
       bike.status ===
         "available"
     );
+  const incomingTradeRequest = isOwnListing && bike.tradeStatus === "requested" && (bike.tradeOffers?.length || 0) > 0;
   const tradeRequestLocked = ["requested", "in_progress", "traded"].includes(bike.tradeStatus);
   const tradeNotAvailable = ["in_progress", "traded"].includes(bike.tradeStatus);
 
@@ -431,9 +432,11 @@ export default function BikeDetailsPage() {
 
         {bike.tradeStatus && bike.tradeStatus !== "none" && (
           <div className="bike-trade-status-panel">
-            <TradeStatusBadge status={bike.tradeStatus} />
+            <TradeStatusBadge status={bike.tradeStatus} incoming={incomingTradeRequest} />
             <span>
-              {bike.tradeStatus === "requested"
+              {incomingTradeRequest
+                ? "Another user has requested a trade for this bike. Review it in Trade Management."
+                : bike.tradeStatus === "requested"
                 ? "A trade request is active for this bike. The owner can review requests in Trade Management."
                 : bike.tradeStatus === "in_progress"
                   ? "This bike is reserved while both participants complete their trade."

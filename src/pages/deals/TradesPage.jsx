@@ -4,7 +4,8 @@ import { FiArrowRight, FiRepeat } from "react-icons/fi";
 import Layout from "../../components/Layout";
 import { getTrades } from "../../services/dealsService";
 import { LoadingState, ErrorState, EmptyState, Pager, PageHeader, StatusBadge, BikeMini } from "./DealUI";
-import { dateTime, userId } from "./dealHelpers";
+import TradeStatusBadge from "../../components/TradeStatusBadge";
+import { dateTime, userId, tradeBadgeFor } from "./dealHelpers";
 import { useAuth } from "../../context/AuthContext";
 
 const ROLES = [
@@ -71,6 +72,7 @@ export default function TradesPage() {
           <div className="deal-list">
             {result.data.map((trade) => {
               const isRequester = userId(trade.requester) === userId(user);
+              const badge = tradeBadgeFor(trade, userId(user));
               return (
                 <article className="deal-card trade-card" key={trade._id}>
                   <div className="trade-card-bikes">
@@ -85,6 +87,7 @@ export default function TradesPage() {
                     </div>
                   </div>
                   <div className="trade-card-meta">
+                    {badge && <TradeStatusBadge {...badge} />}
                     <StatusBadge status={trade.status} />
                     <small>{isRequester ? `Owner: ${trade.owner?.name || "Veloir user"}` : `Requester: ${trade.requester?.name || "Veloir user"}`}</small>
                     <small>Updated {dateTime(trade.updatedAt || trade.createdAt)}</small>

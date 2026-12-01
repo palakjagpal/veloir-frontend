@@ -39,6 +39,23 @@ export const effectiveExpiryStatus = (status, expiresAt) => {
   return status;
 };
 
+// Maps a TradeRequest to the shared TradeStatusBadge props for the viewer:
+// requested (incoming = another user is waiting on this viewer), in_progress
+// (accepted, not yet confirmed by both) and traded (confirmed by both).
+export const tradeBadgeFor = (trade, viewerId) => {
+  if (!trade) return null;
+  if (trade.status === "accepted") return { status: "in_progress", incoming: false };
+  if (trade.status === "completed") return { status: "traded", incoming: false };
+  if (["pending", "countered"].includes(trade.status)) {
+    const last = trade.counterOffers?.[trade.counterOffers.length - 1];
+    const awaitingViewer = trade.status === "pending"
+      ? userId(trade.owner) === String(viewerId)
+      : last?.status === "pending" && userId(last.madeBy) !== String(viewerId);
+    return { status: "requested", incoming: Boolean(awaitingViewer) };
+  }
+  return null;
+};
+
 export const statusLabel = (status) =>
   String(status || "unknown")
     .replaceAll("_", " ")

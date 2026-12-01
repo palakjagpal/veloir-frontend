@@ -555,6 +555,12 @@
 .bike-trade-badge.trade-requested{background:#fff2c9;color:#76580a;border-color:#f0d887}
 .bike-trade-badge.trade-in-progress{background:#ffe3d6;color:#943e1b;border-color:#f5b89d}
 .bike-trade-badge.trade-completed{background:#dff3e5;color:#23623d;border-color:#a9d9b7}
+.bike-trade-badge.trade-incoming{background:#dff0fb;color:#0f5a82;border-color:#8fc9ea;box-shadow:0 0 0 3px rgba(79,170,222,.18)}
+.trade-badge-dot{width:7px;height:7px;border-radius:50%;background:#1b8bc4;animation:trade-badge-pulse 1.6s ease-in-out infinite}
+@keyframes trade-badge-pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.7)}}
+.trade-header-badges{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.deal-hub-card .bike-trade-badge{margin:0 0 8px}
+.bike-trade-status-panel:has(.trade-incoming){border-color:#b3d9ef;background:#eef8fd;color:#1c5675}
 .bike-image .bike-trade-badge{position:absolute;left:12px;top:48px;z-index:4;box-shadow:0 4px 14px rgba(9,37,50,.12)}
 .bike-trade-status-panel{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 18px;padding:13px 16px;border:1px solid #ead9a8;background:#fff9e9;border-radius:14px;color:#6b5b2b;font-size:12px;line-height:1.55}
 .bike-trade-status-panel:has(.trade-in-progress){border-color:#f0c1ac;background:#fff2ec;color:#83452f}

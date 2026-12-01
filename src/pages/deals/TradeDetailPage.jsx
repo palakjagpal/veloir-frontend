@@ -10,7 +10,8 @@ import {
   sendTradeMessage, approveTradeCompletion,
 } from "../../services/dealsService";
 import { BikeMini, ErrorState, LoadingState, PageHeader, PersonRow, StatusBadge } from "./DealUI";
-import { dateTime, userId } from "./dealHelpers";
+import TradeStatusBadge from "../../components/TradeStatusBadge";
+import { dateTime, userId, tradeBadgeFor } from "./dealHelpers";
 
 const SIX_HOURS_MS = 6 * 60 * 60 * 1000;
 const cashLabel = (amount) => {
@@ -156,7 +157,15 @@ export default function TradeDetailPage() {
               eyebrow="Trade request"
               title={trade.bike?.title || "Trade details"}
               description={`Created ${dateTime(trade.createdAt)} · ${isRequester ? "You requested this trade" : "You own the requested listing"}`}
-              action={<StatusBadge status={trade.status} />}
+              action={(() => {
+                const badge = tradeBadgeFor(trade, userId(user));
+                return (
+                  <div className="trade-header-badges">
+                    {badge && <TradeStatusBadge {...badge} />}
+                    <StatusBadge status={trade.status} />
+                  </div>
+                );
+              })()}
             />
 
             <div className="trade-comparison-grid">

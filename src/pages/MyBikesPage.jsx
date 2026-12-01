@@ -24,7 +24,11 @@ import {
   toggleBikeAvailability,
 } from "../services/sellerService";
 
+const hasIncomingTradeRequest = (bike) =>
+  bike.tradeStatus === "requested" && (bike.tradeOffers?.length || 0) > 0;
+
 function statusBadgeClasses(bike) {
+  if (hasIncomingTradeRequest(bike)) return "bg-sky-100 text-sky-800 ring-1 ring-sky-300 animate-pulse";
   if (bike.tradeStatus === "requested") return "bg-amber-100 text-amber-800 ring-1 ring-amber-200";
   if (bike.tradeStatus === "in_progress") return "bg-orange-100 text-orange-800 ring-1 ring-orange-200";
   if (bike.tradeStatus === "traded") return "bg-emerald-100 text-emerald-800 ring-1 ring-emerald-200";
@@ -48,9 +52,10 @@ function statusBadgeClasses(bike) {
 }
 
 function statusLabel(bike) {
+  if (hasIncomingTradeRequest(bike)) return "New trade request";
   if (bike.tradeStatus === "requested") return "Trade request active";
   if (bike.tradeStatus === "in_progress") return "Trade in progress";
-  if (bike.tradeStatus === "traded") return "Traded";
+  if (bike.tradeStatus === "traded") return "Trade confirmed";
 
   if (!bike.isApproved) {
     return "Pending approval";
