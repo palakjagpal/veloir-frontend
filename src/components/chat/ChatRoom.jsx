@@ -229,7 +229,7 @@ export default function ChatRoom({ conversation, onClose, compact = false }) {
     <section className={`veloir-chat-room ${compact ? "veloir-chat-room-compact" : ""}`}>
       <header className="veloir-chat-toolbar">
         <div className="veloir-chat-peer">
-          <div className="veloir-chat-peer-avatar">{peerName.charAt(0).toUpperCase()}</div>
+          <div className="veloir-chat-peer-avatar">{(peerName.trim().charAt(0) || "V").toUpperCase()}</div>
           <div className="veloir-chat-peer-copy">
             <strong>{peerName}</strong>
             <span>{bikeTitle}</span>

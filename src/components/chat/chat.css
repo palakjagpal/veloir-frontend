@@ -160,6 +160,19 @@
   font-family: "Manrope", sans-serif !important;
   font-size: 13px !important;
 }
+.veloir-chat-kit .cs-message-input__content-editor-wrapper:focus-within,
+.veloir-chat-kit .cs-message-input__content-editor-wrapper:focus,
+.veloir-chat-kit .cs-message-input__content-editor:focus,
+.veloir-chat-kit .cs-message-input__content-editor:focus-visible,
+.veloir-chat-kit .cs-message-input__content-editor-container:focus-within {
+  outline: none !important;
+  box-shadow: none !important;
+  border-color: #dce8e5 !important;
+}
+.veloir-chat-kit .cs-message-input__content-editor ::selection,
+.veloir-chat-kit .cs-message-input__content-editor::selection { background: #dff1eb; color: inherit; }
+.veloir-chat-kit .cs-button:focus,
+.veloir-chat-kit .cs-button:focus-visible { outline: none !important; box-shadow: none !important; }
 .veloir-chat-kit .cs-button--send { color: #1f776a !important; }
 .veloir-chat-kit .cs-message-input__content-editor[data-placeholder]:empty:before { color: #9aa9ad !important; }
 .veloir-chat-message-status { display: inline-flex; align-items: center; gap: 3px; color: #87969b; font-size: 9px; }

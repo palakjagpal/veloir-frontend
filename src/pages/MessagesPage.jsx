@@ -96,7 +96,7 @@ export default function MessagesPage() {
                 const active = getId(conversation._id) === selectedId;
                 return (
                   <button key={conversation._id} type="button" className={`veloir-inbox-item ${active ? "active" : ""}`} onClick={() => selectConversation(String(conversation._id))}>
-                    <div className="veloir-inbox-avatar">{other?.profileImage || other?.avatar ? <img src={getImageUrl(other.profileImage || other.avatar)} alt="" /> : (other?.name?.[0] || "V").toUpperCase()}</div>
+                    <div className="veloir-inbox-avatar">{(String(other?.name || "").trim().charAt(0) || "V").toUpperCase()}</div>
                     <div className="veloir-inbox-item-main">
                       <div className="veloir-inbox-item-top"><strong>{other?.name || "Veloir member"}</strong><time>{relativeDate(conversation.lastMessageAt)}</time></div>
                       <span className="veloir-inbox-bike-name">{bikeName}</span>
