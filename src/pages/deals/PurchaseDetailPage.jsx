@@ -332,6 +332,14 @@ export default function PurchaseDetailPage() {
                         <FiRefreshCw /> Purchase status
                       </h3>
                     </div>
+                    {sellerView && nextStatuses.includes("completed") && (
+                      <p className="deal-note">
+                        Confirm the purchase only after the sale is finalized
+                        and the bike has been handed over. This confirmation
+                        marks the listing as sold and removes it from available
+                        listings.
+                      </p>
+                    )}
                     {nextStatuses.map((next) => (
                       <button
                         key={next}
@@ -339,9 +347,11 @@ export default function PurchaseDetailPage() {
                         disabled={busy === `status:${next}`}
                         onClick={() => changeStatus(next)}
                       >
-                        {next
-                          .replaceAll("_", " ")
-                          .replace(/\b\w/g, (c) => c.toUpperCase())}
+                        {next === "completed"
+                          ? "Confirm purchase completed"
+                          : next
+                              .replaceAll("_", " ")
+                              .replace(/\b\w/g, (c) => c.toUpperCase())}
                       </button>
                     ))}
                     <textarea
