@@ -121,6 +121,7 @@ export function DialogProvider({ children }) {
         onClose={cancel}
         center
         showCloseIcon={false}
+        animationDuration={200}
         role="alertdialog"
         ariaLabelledby="veloir-dialog-title"
         ariaDescribedby="veloir-dialog-message"
