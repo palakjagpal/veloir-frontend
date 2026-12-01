@@ -8,7 +8,7 @@ import {
   TypingIndicator,
 } from "@chatscope/chat-ui-kit-react";
 import "@chatscope/chat-ui-kit-styles/dist/default/styles.min.css";
-import { FiBell, FiBellOff, FiCheck, FiCheckCheck, FiX } from "react-icons/fi";
+import { FiBell, FiBellOff, FiCheck, FiCheckCircle, FiX } from "react-icons/fi";
 import toast from "react-hot-toast";
 import { useChat } from "../../context/ChatContext";
 import { getChatMessages, markChatRead, sendChatMessage } from "../../services/chatService";
@@ -264,9 +264,9 @@ export default function ChatRoom({ conversation, onClose, compact = false }) {
                 const mine = getId(message.sender) === userId;
                 const senderName = mine ? "You" : (message.sender?.name || peerName);
                 const statusIcon = mine && message.status === "read"
-                  ? <FiCheckCheck aria-label="Read" />
+                  ? <FiCheckCircle aria-label="Read" />
                   : mine && message.status === "delivered"
-                    ? <FiCheckCheck aria-label="Delivered" />
+                    ? <FiCheckCircle aria-label="Delivered" />
                     : mine
                       ? <FiCheck aria-label="Sent" />
                       : null;
