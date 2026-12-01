@@ -64,6 +64,12 @@ export const convertInquiryToPurchase = (id) =>
     method: "POST",
   });
 
+export const sendInquiryMessage = (id, message) =>
+  api(`/api/inquiries/${id}/messages`, {
+    method: "POST",
+    body: JSON.stringify({ message }),
+  });
+
 export const deleteInquiry = (id) =>
   api(`/api/inquiries/${id}`, {
     method: "DELETE",
