@@ -21,7 +21,7 @@ import {
   FiPhone,
   FiCheckCircle,
   FiBriefcase,
-  FiInbox, FiPercent, FiShoppingBag, FiCalendar, FiShield, FiFileText, FiRepeat
+  FiInbox, FiPercent, FiShoppingBag, FiCalendar, FiShield, FiFileText, FiRepeat, FiMessageCircle
 } from "react-icons/fi";
 import toast from "react-hot-toast";
 import { useAuth } from "../context/AuthContext";
@@ -615,4 +615,3 @@ export default function Layout({ children }) {
     </>
   );
 }
-
